@@ -62,7 +62,7 @@ const FEATURES: FeatureData[] = [
     icon: Brain,
     title: "Every AI model. One gateway.",
     description:
-      "Route AI requests for chat, coding, image generation, translation, and deep search — NOVAX picks the right model automatically, so you never juggle a single tab.",
+      "Route AI requests for chat, coding, image generation, translation, and deep search — ZARYA picks the right model automatically, so you never juggle a single tab.",
     summary: "Smart routing across chat, code, images, translation, and deep search.",
     colors: { gradient: "from-violet-500 to-purple-600", glow: "bg-violet-500", ring: "border-violet-500/50" },
     metrics: [
@@ -77,7 +77,7 @@ const FEATURES: FeatureData[] = [
     icon: Sparkles,
     title: "Your always-on assistant.",
     description:
-      "Chat with the NOVAX AI assistant directly inside the platform. Ask questions, draft messages, summarize posts, and get smart suggestions on every page.",
+      "Chat with the ZARYA AI assistant directly inside the platform. Ask questions, draft messages, summarize posts, and get smart suggestions on every page.",
     summary: "Inline chat, drafts, summaries, and suggestions across the platform.",
     colors: { gradient: "from-amber-500 to-orange-500", glow: "bg-amber-500", ring: "border-amber-500/50" },
     metrics: [
@@ -122,7 +122,7 @@ const FEATURES: FeatureData[] = [
     icon: ShoppingCart,
     title: "Buy, sell, and trade digital value.",
     description:
-      "Browse and sell courses, templates, code, AI models, digital products, and services — a marketplace built around the NOVAX community.",
+      "Browse and sell courses, templates, code, AI models, digital products, and services — a marketplace built around the ZARYA community.",
     summary: "Courses, templates, code, AI models, digital products, and services.",
     colors: { gradient: "from-indigo-500 to-blue-500", glow: "bg-indigo-500", ring: "border-indigo-500/50" },
     metrics: [
@@ -152,7 +152,7 @@ const FEATURES: FeatureData[] = [
     icon: Search,
     title: "Everything, one search away.",
     description:
-      "Search people, projects, communities, and content across NOVAX — a single field that finds everything across the whole platform.",
+      "Search people, projects, communities, and content across ZARYA — a single field that finds everything across the whole platform.",
     summary: "One search across people, projects, communities, and content.",
     colors: { gradient: "from-cyan-500 to-blue-500", glow: "bg-cyan-500", ring: "border-cyan-500/50" },
     metrics: [
@@ -197,8 +197,8 @@ const FEATURES: FeatureData[] = [
     icon: Newspaper,
     title: "Never miss a moment.",
     description:
-      "A living timeline of posts, updates, and milestones from the people and communities you care about — stay in the loop on the NOVAX community.",
-    summary: "A timeline of posts and updates from the NOVAX community.",
+      "A living timeline of posts, updates, and milestones from the people and communities you care about — stay in the loop on the ZARYA community.",
+    summary: "A timeline of posts and updates from the ZARYA community.",
     colors: { gradient: "from-violet-500 to-indigo-500", glow: "bg-violet-500", ring: "border-violet-500/50" },
     metrics: [
       { label: "Post Stream", value: 93, icon: metricIcons[0] },
@@ -333,7 +333,7 @@ const FeatureDetails = ({ data, index, total }: { data: FeatureData; index: numb
       className={`flex flex-col ${alignClass}`}
     >
       <motion.h2 variants={ANIMATIONS.item} className="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground mb-2">
-        NOVAX Feature {index} / {total}
+        ZARYA Feature {index} / {total}
       </motion.h2>
       <motion.h1
         variants={ANIMATIONS.item}

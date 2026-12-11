@@ -43,7 +43,7 @@ export default function Navbar() {
       >
         <Link href="/" className="flex items-center gap-2.5">
           <Logo size={36} />
-          <span className="text-xl font-bold text-gradient">NOVAX</span>
+          <span className="text-xl font-bold text-gradient">ZARYA</span>
         </Link>
 
         <div className="hidden md:flex items-center gap-8">

@@ -1,7 +1,7 @@
 {
-  "name": "novax-backend",
+  "name": "zarya-backend",
   "version": "1.0.0",
-  "description": "NOVAX Platform - Backend API Server",
+  "description": "ZARYA Platform - Backend API Server",
   "private": true,
   "scripts": {
     "build": "nest build",

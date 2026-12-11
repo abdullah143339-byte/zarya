@@ -111,7 +111,7 @@ export default function CTA() {
           >
             <div className="mx-auto w-24 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent mb-10" aria-hidden="true" />
             <p className="text-xl sm:text-2xl font-semibold tracking-[0.5em] text-foreground/90 text-center pl-[0.5em]">
-              NOVAX
+              ZARYA
             </p>
             <p className="mt-3 text-[11px] sm:text-xs tracking-[0.18em] text-muted-foreground/70 text-center">
               The dawn of a new era.

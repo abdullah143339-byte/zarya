@@ -15,7 +15,7 @@ function computeTier(): Tier {
   return "high";
 }
 
-export default function NovaxBackground() {
+export default function ZaryaBackground() {
   const [tier, setTier] = useState<Tier>("med");
   const [reduced, setReduced] = useState(false);
 

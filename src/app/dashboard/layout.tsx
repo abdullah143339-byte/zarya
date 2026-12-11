@@ -46,7 +46,7 @@ export default function DashboardLayout({
       <div className="min-h-dvh bg-background flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 text-primary animate-spin mx-auto mb-4" />
-          <p className="text-sm text-muted-foreground">Loading NOVAX...</p>
+          <p className="text-sm text-muted-foreground">Loading ZARYA...</p>
         </div>
       </div>
     );

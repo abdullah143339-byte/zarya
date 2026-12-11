@@ -16,12 +16,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NOVAX — Think Beyond Social",
-  description: "NOVAX · Think Beyond Social — an AI-first platform combining social networking, messaging, reels, learning, marketplace, and community.",
+  title: "ZARYA — Think Beyond Social",
+  description: "ZARYA · Think Beyond Social — an AI-first platform combining social networking, messaging, reels, learning, marketplace, and community.",
   icons: {
-    icon: "/novax.png",
-    apple: "/novax.png",
-    shortcut: "/novax.png",
+    icon: "/zarya.png",
+    apple: "/zarya.png",
+    shortcut: "/zarya.png",
   },
   manifest: "/manifest.webmanifest",
 };

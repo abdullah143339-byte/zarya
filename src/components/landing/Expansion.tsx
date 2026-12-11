@@ -15,7 +15,7 @@ export default function Expansion() {
           label="Expansion"
           title="One ecosystem, expanding outward."
           highlightWords={["expanding"]}
-          sub="Communities, projects, learning, reels, marketplace — each part of NOVAX grows into the others. The platform is designed to widen in every direction."
+          sub="Communities, projects, learning, reels, marketplace — each part of ZARYA grows into the others. The platform is designed to widen in every direction."
         />
 
         <GrowthVisual />

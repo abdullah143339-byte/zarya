@@ -105,8 +105,8 @@ export default function SettingsPage() {
         post: "Public",
         online: "Everyone",
       }));
-      document.documentElement.style.setProperty("--novax-accent", a);
-      document.documentElement.style.setProperty("--novax-font-size", `${f}px`);
+      document.documentElement.style.setProperty("--zarya-accent", a);
+      document.documentElement.style.setProperty("--zarya-font-size", `${f}px`);
     }
   }, []);
 
@@ -166,13 +166,13 @@ export default function SettingsPage() {
   const chooseAccent = (color: string) => {
     setAccentLocal(color);
     localStorage.setItem(ACCENT_KEY, JSON.stringify(color));
-    document.documentElement.style.setProperty("--novax-accent", color);
+    document.documentElement.style.setProperty("--zarya-accent", color);
   };
 
   const changeFontSize = (value: number) => {
     setFontSizeLocal(value);
     localStorage.setItem(FONT_KEY, JSON.stringify(value));
-    document.documentElement.style.setProperty("--novax-font-size", `${value}px`);
+    document.documentElement.style.setProperty("--zarya-font-size", `${value}px`);
   };
 
   const changePrivacy = (key: string, value: string) => {

@@ -1,12 +1,12 @@
 {
-  "name": "NOVAX",
-  "short_name": "NOVAX",
-  "description": "NOVAX — Think Beyond Social",
+  "name": "ZARYA",
+  "short_name": "ZARYA",
+  "description": "ZARYA — Think Beyond Social",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0f",
   "theme_color": "#0a0a0f",
   "icons": [
-    { "src": "/novax.png", "sizes": "1254x1254", "type": "image/png" }
+    { "src": "/zarya.png", "sizes": "1254x1254", "type": "image/png" }
   ]
 }

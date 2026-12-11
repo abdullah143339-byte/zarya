@@ -60,7 +60,7 @@ export default function HeaderSearch() {
       onSubmit={submit}
       className="relative"
       role="search"
-      aria-label="Search NOVAX"
+      aria-label="Search ZARYA"
     >
       <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
       <input
@@ -68,8 +68,8 @@ export default function HeaderSearch() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onFocus={() => results.length > 0 && setOpen(true)}
-        placeholder="Search NOVAX..."
-        aria-label="Search NOVAX"
+        placeholder="Search ZARYA..."
+        aria-label="Search ZARYA"
         className="w-72 xl:w-96 h-10 rounded-xl bg-muted/50 border border-border pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary focus:bg-surface transition-all"
       />
       {searching && <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground animate-spin" />}

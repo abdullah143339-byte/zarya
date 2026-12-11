@@ -38,7 +38,7 @@ export default function Intelligence() {
               label="Intelligence"
               title="Intelligence beneath the surface."
               highlightWords={["beneath"]}
-              sub="NOVAX does not feel like a tool with AI bolted on. Reasoning is woven through every interaction — quiet, fast, and always on."
+              sub="ZARYA does not feel like a tool with AI bolted on. Reasoning is woven through every interaction — quiet, fast, and always on."
               align="left"
             />
 

@@ -4,12 +4,12 @@ import Stats from "@/components/landing/Stats";
 import Features from "@/components/landing/Features";
 import CTA from "@/components/landing/CTA";
 import Footer from "@/components/layout/Footer";
-import NovaxBackground from "@/components/NovaxBackground/NovaxBackground";
+import ZaryaBackground from "@/components/ZaryaBackground/ZaryaBackground";
 
 export default function Home() {
   return (
     <main className="relative bg-[#040405]">
-      <NovaxBackground />
+      <ZaryaBackground />
       <div className="relative z-10">
         <Navbar />
         <Hero />

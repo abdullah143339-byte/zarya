@@ -78,7 +78,7 @@ export default function Stats() {
               items={hubItems}
               centerIcon={Sparkles}
               centerNode={<Logo size={74} rounded="rounded-full" className="bg-white shadow-[0_0_30px_rgba(255,255,255,0.35)]" />}
-              centerLabel="NOVAX"
+              centerLabel="ZARYA"
               centerTag="Platform Core"
               gradient="from-violet-500 to-cyan-500"
               glowColor="bg-violet-400"
