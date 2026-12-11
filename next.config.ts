@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -29,7 +30,7 @@ const cspDirectives = [
   "base-uri 'self'",
   "form-action 'self' https://accounts.google.com",
   "frame-ancestors 'none'",
-  isDev ? "upgrade-insecure-requests" : "",
+  isDev ? "" : "upgrade-insecure-requests",
 ].filter(Boolean).join("; ");
 
 const securityHeaders = [
@@ -69,6 +70,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  turbopack: {
+    root: path.resolve(__dirname),
+  },
   async headers() {
     return [
       {
