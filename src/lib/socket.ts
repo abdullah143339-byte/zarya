@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:8080';
+const DEFAULT_PROD_WS = 'https://zarya.zarya.blitz.cloud';
+const SOCKET_URL =
+  process.env.NEXT_PUBLIC_WS_URL ||
+  (process.env.NODE_ENV === 'production' ? DEFAULT_PROD_WS : 'http://localhost:8080');
 
 let socket: Socket | null = null;
 
