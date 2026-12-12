@@ -100,8 +100,8 @@ async function bootstrap() {
   }
   app.use('/uploads', express.static(uploadsDir));
 
-  const port = configService.get<number>('APP_PORT') || 8080;
-  await app.listen(port);
+  const port = Number(process.env.PORT) || configService.get<number>('APP_PORT') || 8080;
+  await app.listen(port, '0.0.0.0');
   console.log(`🚀 ZARYA Backend running on http://localhost:${port}`);
   console.log(`📚 API Docs: http://localhost:${port}/docs`);
 }

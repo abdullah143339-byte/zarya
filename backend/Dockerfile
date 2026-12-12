@@ -1,4 +1,4 @@
-FROM node:20-alpine AS builder
+﻿FROM node:20-alpine AS builder
 
 WORKDIR /app
 COPY package*.json ./
@@ -23,13 +23,16 @@ COPY --from=builder --chown=nova:nova /app/prisma ./prisma
 COPY --from=builder --chown=nova:nova /app/scripts ./scripts
 COPY --from=builder --chown=nova:nova /app/package.json ./
 
-EXPOSE 8080
-
-# Persistent storage: SQLite database + uploads live under /app/data.
-# blitz.cloud keeps declared VOLUME folders across restarts/rebuilds.
+# Persistent storage for SQLite DB + uploads (mount a Railway Volume to /app/data)
+RUN mkdir -p /app/data && chown -R nova:nova /app/data
 VOLUME ["/app/data"]
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/api/v1/health || exit 1
+ENV NODE_ENV=production
+ENV APP_PORT=8080
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:${PORT:-8080}/api/v1/health || exit 1
 
 CMD ["sh", "-c", "mkdir -p /app/data && npx prisma db push --skip-generate && node scripts/cleanup-test-users.js; node scripts/cleanup-learning.cjs; node scripts/ensure-admin.cjs; node scripts/fix-media-urls.cjs; node dist/main.js"]
