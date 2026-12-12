@@ -25,7 +25,6 @@ COPY --from=builder --chown=nova:nova /app/package.json ./
 
 # Persistent storage for SQLite DB + uploads (mount a Railway Volume to /app/data)
 RUN mkdir -p /app/data && chown -R nova:nova /app/data
-VOLUME ["/app/data"]
 
 ENV NODE_ENV=production
 ENV APP_PORT=8080
