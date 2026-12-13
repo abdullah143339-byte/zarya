@@ -4,7 +4,7 @@ import path from "node:path";
 const isDev = process.env.NODE_ENV !== "production";
 
 // Keep CSP in sync with whichever backend the build points at.
-const defaultBackendDomain = "https://zarya.zarya.blitz.cloud";
+const defaultBackendDomain = "https://backend-production-67cbdab8.up.railway.app";
 let backendDomain = defaultBackendDomain;
 try {
   if (process.env.NEXT_PUBLIC_API_URL) {

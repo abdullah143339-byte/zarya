@@ -1,4 +1,4 @@
-const DEFAULT_PROD_API = 'https://zarya.zarya.blitz.cloud/api/v1';
+const DEFAULT_PROD_API = 'https://backend-production-67cbdab8.up.railway.app/api/v1';
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ||
   (process.env.NODE_ENV === 'production' ? DEFAULT_PROD_API : 'http://localhost:8080/api/v1');
