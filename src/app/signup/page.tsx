@@ -209,7 +209,11 @@ export default function SignupPage() {
               size="md"
               type="button"
               onClick={() => {
-                window.location.href = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1"}/auth/google`;
+                // ZARYA production backend (Railway) — ignore stale env vars.
+                const oauthBase = process.env.NODE_ENV === "production"
+                  ? "https://backend-production-67cbdab8.up.railway.app/api/v1"
+                  : "http://localhost:8080/api/v1";
+                window.location.href = `${oauthBase}/auth/google`;
               }}
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
