@@ -1,7 +1,8 @@
-const DEFAULT_PROD_API = 'https://backend-production-67cbdab8.up.railway.app/api/v1';
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === 'production' ? DEFAULT_PROD_API : 'http://localhost:8080/api/v1');
+// ZARYA production backend (Railway). Hard-coded so a stale
+// NEXT_PUBLIC_API_URL in the host environment cannot redirect the app
+// to the retired Blitz deployment.
+const PROD_API = 'https://backend-production-67cbdab8.up.railway.app/api/v1';
+const API_BASE = process.env.NODE_ENV === 'production' ? PROD_API : 'http://localhost:8080/api/v1';
 
 interface ApiOptions {
   method?: string;

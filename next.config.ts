@@ -3,16 +3,10 @@ import path from "node:path";
 
 const isDev = process.env.NODE_ENV !== "production";
 
-// Keep CSP in sync with whichever backend the build points at.
-const defaultBackendDomain = "https://backend-production-67cbdab8.up.railway.app";
-let backendDomain = defaultBackendDomain;
-try {
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    backendDomain = new URL(process.env.NEXT_PUBLIC_API_URL).origin;
-  }
-} catch {
-  backendDomain = defaultBackendDomain;
-}
+// ZARYA production backend (Railway). Hard-coded so a stale
+// NEXT_PUBLIC_API_URL in the host environment cannot put the retired
+// Blitz domain back into the CSP.
+const backendDomain = "https://backend-production-67cbdab8.up.railway.app";
 const backendWsDomain = backendDomain
   .replace(/^https:\/\//, "wss://")
   .replace(/^http:\/\//, "ws://");
