@@ -31,7 +31,9 @@ ENV APP_PORT=8080
 
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:${PORT:-8080}/api/v1/health || exit 1
 
-CMD ["sh", "-c", "mkdir -p /app/data && npx prisma db push --skip-generate && node scripts/cleanup-test-users.js; node scripts/cleanup-learning.cjs; node scripts/ensure-admin.cjs; node scripts/fix-media-urls.cjs; node dist/main.js"]
+# Prepare DB then start app in foreground.
+# prisma db push is best-effort so the server still boots even if DB is already in a bad state.
+CMD ["sh", "-c", "mkdir -p /app/data && (npx prisma db push --skip-generate || true) && (node scripts/cleanup-test-users.js || true) && (node scripts/cleanup-learning.cjs || true) && (node scripts/ensure-admin.cjs || true) && (node scripts/fix-media-urls.cjs || true); exec node dist/main.js"]
