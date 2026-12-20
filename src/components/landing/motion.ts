@@ -1,4 +1,7 @@
-export const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+import { ZARYA_EASE } from "@/lib/motion";
+
+/** Shared with the global ZARYA motion tokens so every surface uses one easing curve. */
+export const EASE = ZARYA_EASE as [number, number, number, number];
 
 export const fadeUp = (delay = 0, duration = 0.9) => ({
   initial: { opacity: 0, y: 24, filter: "blur(8px)" },

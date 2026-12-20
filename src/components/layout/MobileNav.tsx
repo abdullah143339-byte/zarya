@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import Logo from "@/components/ui/Logo";
@@ -51,7 +52,7 @@ export default function MobileNav() {
         <div className="flex items-center gap-1.5 shrink-0">
           <Link
             href="/dashboard/search"
-            className="w-10 h-10 rounded-xl glass flex items-center justify-center active:scale-95 transition-transform"
+            className="zarya-pressable zarya-focus-ring w-10 h-10 rounded-xl glass flex items-center justify-center"
             aria-label="Search"
           >
             <Search className="w-4 h-4" />
@@ -59,7 +60,7 @@ export default function MobileNav() {
           <ThemeToggle />
           <Link
             href="/dashboard/notifications"
-            className="relative w-10 h-10 rounded-xl glass flex items-center justify-center active:scale-95 transition-transform"
+            className="zarya-pressable zarya-focus-ring relative w-10 h-10 rounded-xl glass flex items-center justify-center"
             aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
@@ -77,12 +78,19 @@ export default function MobileNav() {
                 key={item.label}
                 href={item.href}
                 className={cn(
-                  "flex flex-1 min-w-0 flex-col items-center justify-center gap-1 py-2 min-h-16 text-[10px] font-medium transition-all",
-                  isActive ? "text-primary" : "text-muted-foreground active:bg-muted/60"
+                  "zarya-pressable zarya-focus-ring relative flex flex-1 min-w-0 flex-col items-center justify-center gap-1 py-2 min-h-16 text-[10px] font-medium transition-colors",
+                  isActive ? "text-primary" : "text-muted-foreground"
                 )}
               >
-                <span className={cn("flex items-center justify-center rounded-full px-2 py-0.5 transition-colors", isActive && "bg-primary/10")}>
-                  {item.icon}
+                <span className="relative flex items-center justify-center rounded-full px-2 py-0.5">
+                  {isActive && (
+                    <motion.span
+                      layoutId="mobile-nav-active"
+                      className="absolute inset-0 rounded-full bg-primary/10 shadow-[0_0_14px_rgba(108,99,255,0.2)]"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{item.icon}</span>
                 </span>
                 <span className="truncate max-w-full">{item.label}</span>
               </Link>

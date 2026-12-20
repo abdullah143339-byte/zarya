@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
@@ -12,6 +12,7 @@ import { Mail, Lock, Eye, EyeOff, User, ArrowRight, Check } from "lucide-react";
 import OrbitLoader from "@/components/ui/OrbitLoader";
 import PasswordOrbit from "@/components/ui/PasswordOrbit";
 import { useAuth } from "@/providers/AuthProvider";
+import { modalOverlay, modalPanel } from "@/lib/motion";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -68,6 +69,8 @@ export default function SignupPage() {
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-background px-4">
       <div className="absolute top-20 right-10 w-72 h-72 bg-primary/15 rounded-full blur-[128px] animate-float" />
       <div className="absolute bottom-20 left-10 w-96 h-96 bg-accent/10 rounded-full blur-[128px] animate-float" style={{ animationDelay: "-3s" }} />
+      <div aria-hidden className="zarya-orbit-slow absolute right-[8%] top-[14%] h-[32vw] w-[32vw] rounded-full border border-dashed border-[#6C63FF]/10" />
+      <div aria-hidden className="zarya-orbit-slow-reverse absolute left-[8%] bottom-[10%] h-[22vw] w-[22vw] rounded-full border border-dotted border-[#A78BFA]/10" />
 
       <div className="absolute top-4 right-4 z-10">
         <ThemeToggle />
@@ -79,7 +82,7 @@ export default function SignupPage() {
         transition={{ duration: 0.8 }}
         className="w-full max-w-md"
       >
-        <div className="glass-strong rounded-3xl p-8 sm:p-10">
+        <div className="zarya-hover-lift glass-strong rounded-3xl p-8 sm:p-10 shadow-elevated">
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-6">
               <Logo size={40} rounded="rounded-xl" />
@@ -185,7 +188,7 @@ export default function SignupPage() {
             <Button className="w-full" size="lg" type="submit" disabled={loading}>
               {loading ? (
                 <>
-                  <OrbitLoader className="w-4 h-4" />
+                  <OrbitLoader size={16} />
                   Creating account...
                 </>
               ) : (
@@ -249,17 +252,21 @@ export default function SignupPage() {
         </div>
       </motion.div>
 
-      {legalModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-          onClick={() => setLegalModal(null)}
-        >
+      <AnimatePresence>
+        {legalModal && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="glass-strong rounded-2xl w-full max-w-md p-6 max-h-[70vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+            variants={modalOverlay}
+            initial="hidden"
+            animate="show"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+            onClick={() => setLegalModal(null)}
           >
+            <motion.div
+              variants={modalPanel}
+              className="glass-strong rounded-2xl w-full max-w-md p-6 max-h-[70vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
             <h2 className="text-lg font-bold text-foreground mb-3">
               {legalModal === "terms" ? "ZARYA Terms of Service" : "ZARYA Privacy Policy"}
             </h2>
@@ -280,10 +287,11 @@ export default function SignupPage() {
             </div>
             <Button className="w-full mt-5" size="md" onClick={() => setLegalModal(null)}>
               Close
-            </Button>
+              </Button>
+            </motion.div>
           </motion.div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

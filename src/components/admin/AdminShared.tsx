@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Search, Loader2, Check, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { modalOverlay, modalPanel, ZARYA_SPRING } from "@/lib/motion";
 import { ADMIN_ROLES } from "./data";
 
 export function RoleBadge({ role, className }: { role: string; className?: string }) {
@@ -64,7 +65,8 @@ export function StatCard({
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass rounded-2xl p-5 hover-glow"
+      whileHover={{ y: -3, transition: { duration: 0.25 } }}
+      className="glass rounded-2xl p-5 hover-glow zarya-hover-lift"
     >
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm text-muted-foreground">{label}</span>
@@ -91,26 +93,26 @@ export function Toggle({
   label?: string;
 }) {
   return (
-    <button
+    <motion.button
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label || "Toggle"}
       disabled={disabled}
       onClick={onChange}
+      whileTap={disabled ? undefined : { scale: 0.94 }}
       className={cn(
-        "relative w-10 h-6 rounded-full transition-colors duration-200 shrink-0",
-        checked ? "bg-gradient-primary" : "bg-muted",
+        "zarya-focus-ring relative w-10 h-6 rounded-full transition-colors duration-200 shrink-0",
+        checked ? "bg-gradient-primary shadow-[0_0_14px_rgba(108,99,255,0.35)]" : "bg-muted",
         disabled && "opacity-40 cursor-not-allowed"
       )}
     >
-      <span
-        className={cn(
-          "absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200",
-          checked && "translate-x-4"
-        )}
+      <motion.span
+        className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow"
+        animate={{ x: checked ? 16 : 0 }}
+        transition={ZARYA_SPRING}
       />
-    </button>
+    </motion.button>
   );
 }
 
@@ -185,7 +187,13 @@ export function LoadingCard({ label = "Loading..." }: { label?: string }) {
 
 export function EmptyRow({ text = "Nothing here yet" }: { text?: string }) {
   return (
-    <div className="p-8 text-center text-sm text-muted-foreground">{text}</div>
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="p-8 text-center text-sm text-muted-foreground"
+    >
+      {text}
+    </motion.div>
   );
 }
 
@@ -208,22 +216,21 @@ export function Modal({
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          variants={modalOverlay}
+          initial="hidden"
+          animate="show"
+          exit="exit"
           className="fixed inset-0 z-[90] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            variants={modalPanel}
             onClick={(e) => e.stopPropagation()}
             className={cn("glass-strong rounded-2xl w-full max-h-[85vh] overflow-y-auto shadow-elevated", wide ? "max-w-3xl" : "max-w-lg")}
           >
             <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-border">
               <h3 className="font-bold text-foreground">{title}</h3>
-              <button onClick={onClose} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all" aria-label="Close">
+              <button onClick={onClose} className="zarya-pressable zarya-focus-ring p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>

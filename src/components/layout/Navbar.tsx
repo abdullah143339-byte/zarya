@@ -51,7 +51,7 @@ export default function Navbar() {
             <a
               key={link.label}
               href={link.href}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
+              className="relative text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 zarya-focus-ring after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100"
             >
               {link.label}
             </a>
@@ -74,7 +74,7 @@ export default function Navbar() {
           <ThemeToggle />
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="w-10 h-10 rounded-xl glass flex items-center justify-center"
+            className="zarya-pressable zarya-focus-ring w-10 h-10 rounded-xl glass flex items-center justify-center"
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -85,9 +85,10 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0, height: 0, y: -8 }}
+            animate={{ opacity: 1, height: "auto", y: 0 }}
+            exit={{ opacity: 0, height: 0, y: -8 }}
+            transition={{ type: "spring", stiffness: 320, damping: 30 }}
             className="md:hidden px-4 pt-2 overflow-hidden"
           >
             <div className="glass-strong rounded-2xl shadow-elevated border-t border-border">

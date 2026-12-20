@@ -178,9 +178,9 @@ export default function LoginPage() {
   };
 
   const socialButtonCls =
-    "flex items-center justify-center gap-2.5 h-11 rounded-xl bg-[#1D222C] border border-white/10 " +
+    "zarya-pressable zarya-focus-ring flex items-center justify-center gap-2.5 h-11 rounded-xl bg-[#1D222C] border border-white/10 " +
     "text-sm font-medium text-white hover:bg-[#232936] hover:border-white/20 " +
-    "transition-all duration-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#6C63FF]/50";
+    "focus:outline-none focus:ring-2 focus:ring-[#6C63FF]/50";
 
   return (
     <div className="min-h-screen bg-[#0F1115] text-white overflow-hidden relative flex">
@@ -193,6 +193,14 @@ export default function LoginPage() {
         aria-hidden
         className="absolute bottom-[-15%] right-[-5%] w-[40vw] h-[40vw] rounded-full blur-[140px] opacity-25 pointer-events-none"
         style={{ background: "radial-gradient(circle, #7C3AED 0%, transparent 70%)" }}
+      />
+      <div
+        aria-hidden
+        className="zarya-orbit-slow absolute right-[6%] top-[18%] h-[36vw] w-[36vw] rounded-full border border-dashed border-[#6C63FF]/10 pointer-events-none"
+      />
+      <div
+        aria-hidden
+        className="zarya-orbit-slow-reverse absolute left-[10%] bottom-[12%] h-[24vw] w-[24vw] rounded-full border border-dotted border-[#A78BFA]/10 pointer-events-none"
       />
       <div
         aria-hidden
@@ -286,7 +294,7 @@ export default function LoginPage() {
             className="w-full max-w-md"
           >
             <div
-              className="rounded-3xl p-8 sm:p-10 shadow-2xl shadow-black/50 backdrop-blur-xl border border-white/10"
+              className="zarya-hover-lift rounded-3xl p-8 sm:p-10 shadow-2xl shadow-black/50 backdrop-blur-xl border border-white/10"
               style={{ background: "rgba(23, 27, 34, 0.85)" }}
             >
               <div className="lg:hidden mb-8 text-center">
@@ -382,7 +390,7 @@ export default function LoginPage() {
                     >
                       {loading ? (
                         <>
-                          <OrbitLoader className="w-4 h-4" />
+                          <OrbitLoader size={16} />
                           Verifying...
                         </>
                       ) : (
@@ -560,7 +568,7 @@ export default function LoginPage() {
                     >
                       {loading ? (
                         <>
-                          <OrbitLoader className="w-4 h-4" />
+                          <OrbitLoader size={16} />
                           Signing in...
                         </>
                       ) : (

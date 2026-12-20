@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import api from "@/lib/api";
 import { calcShipping, calcTotals } from "./pricing";
 import type {
@@ -314,21 +315,29 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
 function ToastStack({ toasts, onDismiss }: { toasts: ToastMessage[]; onDismiss: (id: string) => void }) {
   return (
     <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+5rem)] lg:bottom-6 right-4 z-[70] flex flex-col gap-2 w-[calc(100vw-2rem)] sm:w-80">
-      {toasts.map((t) => (
-        <button
-          key={t.id}
-          onClick={() => onDismiss(t.id)}
-          className={`text-left px-4 py-3 rounded-xl shadow-lg backdrop-blur-md border text-sm transition-all ${
-            t.type === "success"
-              ? "bg-green-600/90 text-white border-green-500"
-              : t.type === "error"
-              ? "bg-red-600/90 text-white border-red-500"
-              : "bg-surface/90 text-foreground border-border"
-          }`}
-        >
-          {t.message}
-        </button>
-      ))}
+      <AnimatePresence initial={false}>
+        {toasts.map((t) => (
+          <motion.button
+            key={t.id}
+            layout
+            initial={{ opacity: 0, x: 40, scale: 0.95 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 40, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => onDismiss(t.id)}
+            className={`zarya-focus-ring text-left px-4 py-3 rounded-xl shadow-lg backdrop-blur-md border text-sm ${
+              t.type === "success"
+                ? "bg-green-600/90 text-white border-green-500"
+                : t.type === "error"
+                ? "bg-red-600/90 text-white border-red-500"
+                : "bg-surface/90 text-foreground border-border"
+            }`}
+          >
+            {t.message}
+          </motion.button>
+        ))}
+      </AnimatePresence>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -247,15 +248,23 @@ function Dropdown({ trigger, buttonClassName, ariaLabel, menuClassName, children
         onClick={() => setOpen((v) => !v)}
         aria-label={ariaLabel}
         aria-expanded={open}
-        className={buttonClassName}
+        className={cn("zarya-pressable zarya-focus-ring", buttonClassName)}
       >
         {trigger}
       </button>
-      {open && (
-        <div className={cn("absolute right-0 top-11 z-50 rounded-2xl glass-strong border border-border shadow-xl p-2", menuClassName)}>
-          {children}
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+            className={cn("absolute right-0 top-11 z-50 rounded-2xl glass-strong border border-border shadow-xl p-2", menuClassName)}
+          >
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

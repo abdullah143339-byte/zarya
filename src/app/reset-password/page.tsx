@@ -7,11 +7,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Logo from "@/components/ui/Logo";
+import OrbitLoader from "@/components/ui/OrbitLoader";
 import api from "@/lib/api";
 import {
   ArrowLeft,
   Lock,
-  Loader2,
   CheckCircle2,
   ShieldQuestion,
   Eye,
@@ -109,7 +109,7 @@ function ResetPasswordForm() {
 
         {status === "validating" && (
           <div className="flex flex-col items-center gap-3 py-8 text-white/60" role="status">
-            <Loader2 className="w-6 h-6 animate-spin text-[#6C63FF]" />
+            <OrbitLoader size={28} />
             <p className="text-sm">Validating your reset link...</p>
           </div>
         )}
@@ -224,7 +224,7 @@ function ResetPasswordForm() {
               >
                 {loading ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <OrbitLoader size={16} />
                     Updating...
                   </>
                 ) : (
@@ -268,7 +268,7 @@ export default function ResetPasswordPage() {
       <Suspense
         fallback={
           <div className="text-white/60 text-sm flex items-center gap-3">
-            <Loader2 className="w-5 h-5 animate-spin text-[#6C63FF]" />
+            <OrbitLoader size={20} />
             Loading...
           </div>
         }

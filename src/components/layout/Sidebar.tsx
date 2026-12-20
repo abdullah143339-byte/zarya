@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import Logo from "@/components/ui/Logo";
@@ -68,13 +69,20 @@ export default function Sidebar() {
               title={item.label}
               aria-label={item.label}
               className={cn(
-                "w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200",
+                "zarya-pressable zarya-focus-ring relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors duration-200",
                 isActive
-                  ? "bg-primary/10 text-primary"
+                  ? "text-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
-              {item.icon}
+              {isActive && (
+                <motion.span
+                  layoutId="sidebar-active-icon"
+                  className="absolute inset-0 rounded-xl bg-primary/10 border border-primary/20 shadow-[0_0_18px_rgba(108,99,255,0.15)]"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10">{item.icon}</span>
             </Link>
           );
         })}
@@ -95,7 +103,7 @@ export default function Sidebar() {
           onClick={handleLogout}
           title="Log Out"
           aria-label="Log Out"
-          className="w-11 h-11 rounded-xl flex items-center justify-center text-red-500 hover:bg-red-500/10 transition-all duration-200"
+          className="zarya-pressable zarya-focus-ring w-11 h-11 rounded-xl flex items-center justify-center text-red-500 hover:bg-red-500/10 transition-all duration-200"
         >
           <LogOut className="w-5 h-5" />
         </button>
@@ -134,14 +142,23 @@ export default function Sidebar() {
               key={item.label}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
+                "zarya-pressable zarya-focus-ring relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200",
                 isActive
-                  ? "bg-primary/10 text-primary"
+                  ? "text-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
-              {item.icon}
-              {item.label}
+              {isActive && (
+                <motion.span
+                  layoutId="sidebar-active-full"
+                  className="absolute inset-0 rounded-xl bg-primary/10 border border-primary/20 shadow-[0_0_18px_rgba(108,99,255,0.15)]"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-3">
+                {item.icon}
+                {item.label}
+              </span>
             </Link>
           );
         })}
@@ -160,7 +177,7 @@ export default function Sidebar() {
         ))}
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-500/10 transition-all duration-200 w-full text-left"
+          className="zarya-pressable zarya-focus-ring flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-500/10 transition-all duration-200 w-full text-left"
         >
           <LogOut className="w-5 h-5" />
           Log Out

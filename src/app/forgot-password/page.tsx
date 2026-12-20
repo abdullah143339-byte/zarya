@@ -7,12 +7,12 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Logo from "@/components/ui/Logo";
+import OrbitLoader from "@/components/ui/OrbitLoader";
 import api from "@/lib/api";
 import {
   Mail,
   ArrowLeft,
   Send,
-  Loader2,
   CheckCircle2,
   ShieldQuestion,
   KeyRound,
@@ -181,7 +181,7 @@ export default function ForgotPasswordPage() {
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <OrbitLoader size={16} />
                       Sending...
                     </>
                   ) : (
@@ -241,7 +241,7 @@ export default function ForgotPasswordPage() {
                   >
                     {loading ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <OrbitLoader size={16} />
                         Verifying...
                       </>
                     ) : (

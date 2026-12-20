@@ -1,24 +1,79 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
+
+export interface OrbitLoaderProps {
+  /** Rendered size in pixels. Responsive via CSS: pass e.g. 48 for inline, 96 for standalone. */
+  size?: number;
+  className?: string;
+  /** Optional text below the orbit. */
+  label?: string;
+  /** Optional 0-100 progress indicator below the orbit. */
+  progress?: number;
+  tone?: "violet" | "cyan" | "emerald";
+}
+
 /**
- * ZARYA galaxy/orbit loading icon.
- * Two counter-rotating rings with orbiting moons around a bright core.
+ * ZARYA premium orbital loader.
+ * Multiple independently rotating, tilted rings with glowing particles and a
+ * luminous core. Pure transform/opacity animations keep it GPU friendly.
  */
-export default function OrbitLoader({ className = "w-5 h-5" }: { className?: string }) {
+export default function OrbitLoader({
+  size = 48,
+  className = "",
+  label,
+  progress,
+  tone = "violet",
+}: OrbitLoaderProps) {
+  const reduced = useReducedMotion();
+
   return (
-    <span className={`relative inline-flex shrink-0 items-center justify-center ${className}`} role="img" aria-label="Loading">
-      {/* outer halo */}
-      <span className="absolute inset-0 rounded-full border border-white/20" />
-      {/* tilted galaxy ring */}
-      <span className="zarya-orbit-spin absolute inset-[1px] rounded-full border border-dashed border-[#A78BFA]/80">
-        <span className="absolute left-1/2 -top-[3px] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#A78BFA] shadow-[0_0_8px_2px_rgba(167,139,250,0.8)]" />
-      </span>
-      {/* inner counter ring */}
-      <span className="zarya-orbit-spin-reverse absolute inset-[4px] rounded-full border border-dashed border-[#7C3AED]/80">
-        <span className="absolute bottom-[-3px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#6C63FF] shadow-[0_0_6px_2px_rgba(108,99,255,0.8)]" />
-      </span>
-      {/* core */}
-      <span className="relative h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_2px_rgba(255,255,255,0.7)]" />
-    </span>
+    <div
+      className={`zarya-orbit-loader ${reduced ? "zarya-orbit-reduced" : ""} ${className}`}
+      data-tone={tone}
+      style={{ "--zarya-orbit-size": `${size}px` } as React.CSSProperties}
+      role="status"
+      aria-live="polite"
+      aria-label={label ? `${label} loading` : "Loading"}
+    >
+      <div className="zarya-orbit-stage">
+        {/* Outer ring — wide, tilted galaxy plane */}
+        <div className="zarya-orbit-tilt-a">
+          <div className="zarya-orbit-ring zarya-orbit-spin-a">
+            <span className="zarya-orbit-particle zarya-orbit-particle-a" />
+          </div>
+        </div>
+
+        {/* Middle ring — counter-rotating at a different inclination */}
+        <div className="zarya-orbit-tilt-b">
+          <div className="zarya-orbit-ring zarya-orbit-spin-b">
+            <span className="zarya-orbit-particle zarya-orbit-particle-b" />
+            <span className="zarya-orbit-particle zarya-orbit-particle-b2" />
+          </div>
+        </div>
+
+        {/* Inner ring — fast, near-face-on orbit */}
+        <div className="zarya-orbit-tilt-c">
+          <div className="zarya-orbit-ring zarya-orbit-spin-c">
+            <span className="zarya-orbit-particle zarya-orbit-particle-c" />
+          </div>
+        </div>
+
+        {/* Luminous core */}
+        <span className="zarya-orbit-core" />
+        <span className="zarya-orbit-core-glow" />
+      </div>
+
+      {(label || progress !== undefined) && (
+        <div className="zarya-orbit-meta">
+          {label && <span className="zarya-orbit-label">{label}</span>}
+          {progress !== undefined && (
+            <div className="zarya-orbit-progress">
+              <span style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

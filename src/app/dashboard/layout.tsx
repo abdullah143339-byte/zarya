@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/providers/AuthProvider";
 import api from "@/lib/api";
 import Sidebar from "@/components/layout/Sidebar";
 import MobileNav from "@/components/layout/MobileNav";
 import HeaderSearch from "@/components/layout/HeaderSearch";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { Bell, Loader2 } from "lucide-react";
+import OrbitLoader from "@/components/ui/OrbitLoader";
+import { Bell } from "lucide-react";
 import Link from "next/link";
 
 export default function DashboardLayout({
@@ -18,6 +20,7 @@ export default function DashboardLayout({
 }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
@@ -44,9 +47,8 @@ export default function DashboardLayout({
   if (loading) {
     return (
       <div className="min-h-dvh bg-background flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 text-primary animate-spin mx-auto mb-4" />
-          <p className="text-sm text-muted-foreground">Loading ZARYA...</p>
+        <div className="flex flex-col items-center gap-3 text-primary">
+          <OrbitLoader size={56} label="Loading ZARYA..." />
         </div>
       </div>
     );
@@ -91,7 +93,17 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        <main className="p-4 lg:p-8">{children}</main>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <main className="p-4 lg:p-8">{children}</main>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
