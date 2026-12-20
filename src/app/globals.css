@@ -1060,6 +1060,40 @@ html.dark .chat-canvas {
   outline-offset: 2px;
 }
 
+/* Rotating neon aura behind the auth card */
+.zarya-card-aura {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(108, 99, 255, 0.55) 70deg,
+    rgba(167, 139, 250, 0.5) 140deg,
+    transparent 210deg,
+    rgba(124, 58, 237, 0.4) 300deg,
+    transparent 360deg
+  );
+  filter: blur(22px);
+  opacity: 0.32;
+  animation: zarya-orbit 9s linear infinite;
+  will-change: transform;
+}
+
+/* Small particle burst used by success states */
+.zarya-burst-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #a78bfa;
+  box-shadow: 0 0 10px 2px rgba(167, 139, 250, 0.7);
+  animation: zarya-burst 0.7s ease-out forwards;
+}
+@keyframes zarya-burst {
+  from { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; }
+  to { transform: translate(calc(-50% + var(--burst-x)), calc(-50% + var(--burst-y))) scale(0); opacity: 0; }
+}
+
 /* ---- Reduced-motion: keep meaning, remove movement ---- */
 .zarya-orbit-reduced .zarya-orbit-ring,
 .zarya-orbit-reduced .zarya-orbit-core,
@@ -1080,7 +1114,9 @@ html.dark .chat-canvas {
   .zarya-orbit-spin-c,
   .zarya-orbit-core,
   .zarya-orbit-core-glow,
-  .zarya-ripple::after {
+  .zarya-ripple::after,
+  .zarya-card-aura,
+  .zarya-burst-particle {
     animation: none !important;
   }
   .zarya-pressable:active,

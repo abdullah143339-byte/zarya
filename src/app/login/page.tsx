@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,6 +9,7 @@ import Input from "@/components/ui/Input";
 import Logo from "@/components/ui/Logo";
 import OrbitLoader from "@/components/ui/OrbitLoader";
 import PasswordOrbit from "@/components/ui/PasswordOrbit";
+import PasswordReaction, { type PasswordReactionState } from "@/components/ui/PasswordReaction";
 import { useAuth } from "@/providers/AuthProvider";
 import {
   Mail,
@@ -84,6 +85,7 @@ export default function LoginPage() {
   const [tempToken, setTempToken] = useState("");
   const [shakeKey, setShakeKey] = useState(0);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  const [passwordReaction, setPasswordReaction] = useState<PasswordReactionState>("idle");
   const { login, complete2FALogin } = useAuth();
   const router = useRouter();
   const identifierRef = useRef<HTMLInputElement>(null);
@@ -109,26 +111,15 @@ export default function LoginPage() {
     return Object.keys(errors).length === 0;
   }, [identifier, password]);
 
-  // Login animation reference: live password strength feedback.
-  const passwordStrength = useMemo(() => {
-    if (!password) return null;
-    const strong = password.length >= 12 && /[A-Z]/.test(password) && /[0-9\W]/.test(password);
-    if (strong) return { score: 3, strong: true, text: "Strong. Long beats clever." };
-    const missing = Math.max(1, 12 - password.length);
-    return {
-      score: password.length >= 8 ? 2 : 1,
-      strong: false,
-      text: `Weak. Add ${missing} more character${missing === 1 ? "" : "s"}.`,
-    };
-  }, [password]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     if (!validate()) {
+      setPasswordReaction("wrong");
       setShakeKey((k) => k + 1);
       return;
     }
+    setPasswordReaction("checking");
     setLoading(true);
     try {
       await login(identifier.trim(), password);
@@ -137,17 +128,21 @@ export default function LoginPage() {
       } else {
         localStorage.removeItem("novax_remembered_identifier");
       }
+      setPasswordReaction("success");
       setSuccess(true);
-      setTimeout(() => router.push("/dashboard"), 900);
+      setTimeout(() => router.push("/dashboard"), 1100);
     } catch (err) {
       const e = err as AuthError;
       if (e?.tempToken) {
+        setPasswordReaction("idle");
         setTempToken(e.tempToken);
         setTwoFactorStep(true);
         setTwoFactorError("");
       } else {
+        setPasswordReaction("wrong");
         setError(e?.message || "Invalid credentials. Please try again.");
         setShakeKey((k) => k + 1);
+        setTimeout(() => setPasswordReaction("idle"), 1400);
       }
     } finally {
       setLoading(false);
@@ -291,10 +286,14 @@ export default function LoginPage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="w-full max-w-md"
+            className="relative w-full max-w-md"
           >
             <div
-              className="zarya-hover-lift rounded-3xl p-8 sm:p-10 shadow-2xl shadow-black/50 backdrop-blur-xl border border-white/10"
+              aria-hidden
+              className="zarya-card-aura pointer-events-none absolute -inset-2 rounded-[2.25rem]"
+            />
+            <div
+              className="relative z-10 zarya-hover-lift rounded-3xl p-8 sm:p-10 shadow-2xl shadow-black/50 backdrop-blur-xl border border-white/10"
               style={{ background: "rgba(23, 27, 34, 0.85)" }}
             >
               <div className="lg:hidden mb-8 text-center">
@@ -339,10 +338,34 @@ export default function LoginPage() {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
-                    className="mb-5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-sm flex items-center gap-2.5"
+                    className="relative mb-5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-sm flex items-center gap-2.5"
                     role="status"
                   >
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    {[
+                      [-34, -18],
+                      [30, -22],
+                      [-22, 20],
+                      [26, 18],
+                      [0, -28],
+                    ].map(([x, y], i) => (
+                      <motion.span
+                        key={i}
+                        aria-hidden
+                        className="zarya-burst-particle"
+                        style={{ "--burst-x": `${x}px`, "--burst-y": `${y}px` } as React.CSSProperties}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: i * 0.05 }}
+                      />
+                    ))}
+                    <motion.span
+                      initial={{ scale: 0, rotate: -90 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                      className="shrink-0"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                    </motion.span>
                     <span>Signed in successfully! Redirecting...</span>
                   </motion.div>
                 )}
@@ -462,17 +485,21 @@ export default function LoginPage() {
                         transition={{ duration: 0.5, delay: 0.24 }}
                         className="relative"
                       >
-                        <PasswordOrbit
-                          active={passwordFocused || password.length > 0}
-                          strong={passwordStrength?.strong}
-                        />
+                        <PasswordOrbit active={passwordFocused || password.length > 0} />
+                        {!showPassword && password && (
+                          <PasswordReaction
+                            value={password}
+                            state={passwordReaction}
+                            masked={false}
+                          />
+                        )}
                         <Input
                           label="Password"
                           type={showPassword ? "text" : "password"}
                           placeholder="Enter your password"
                           autoComplete="current-password"
                           icon={<Lock className="w-4 h-4" />}
-                          className={FIELD_CLASS}
+                          className={`${FIELD_CLASS} ${!showPassword && password ? "text-transparent!" : ""}`}
                           aria-invalid={!!fieldErrors.password}
                           aria-describedby={fieldErrors.password ? "password-error" : undefined}
                           value={password}
@@ -480,6 +507,7 @@ export default function LoginPage() {
                           onBlur={() => setPasswordFocused(false)}
                           onChange={(e) => {
                             setPassword(e.target.value);
+                            setPasswordReaction("idle");
                             if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
                           }}
                           error={fieldErrors.password}
@@ -493,46 +521,6 @@ export default function LoginPage() {
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                       </motion.div>
-
-                      {/* Reference-style animated password strength feedback */}
-                      <AnimatePresence>
-                        {passwordStrength && (
-                          <motion.div
-                            initial={{ opacity: 0, y: -6, height: 0 }}
-                            animate={{ opacity: 1, y: 0, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="overflow-hidden"
-                          >
-                            <div className="mt-2 flex items-center gap-2.5">
-                              <div className="flex h-1.5 flex-1 gap-1.5">
-                                {[1, 2, 3].map((i) => (
-                                  <motion.span
-                                    key={i}
-                                    initial={{ scaleX: 0.2, opacity: 0.3 }}
-                                    animate={{
-                                      scaleX: i <= passwordStrength.score ? 1 : 0.2,
-                                      opacity: i <= passwordStrength.score ? 1 : 0.3,
-                                    }}
-                                    transition={{ duration: 0.35 }}
-                                    className={`h-full flex-1 origin-left rounded-full ${
-                                      i <= passwordStrength.score
-                                        ? passwordStrength.strong
-                                          ? "bg-emerald-400"
-                                          : i === 2
-                                            ? "bg-amber-400"
-                                            : "bg-red-400"
-                                        : "bg-white/10"
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                              <span className={`text-[11px] whitespace-nowrap ${passwordStrength.strong ? "text-emerald-400" : "text-amber-300/80"}`}>
-                                {passwordStrength.text}
-                              </span>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
 
                       {fieldErrors.password && (
                         <p id="password-error" className="sr-only">
