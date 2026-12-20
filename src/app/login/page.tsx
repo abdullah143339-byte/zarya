@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Logo from "@/components/ui/Logo";
+import OrbitLoader from "@/components/ui/OrbitLoader";
+import PasswordOrbit from "@/components/ui/PasswordOrbit";
 import { useAuth } from "@/providers/AuthProvider";
 import {
   Mail,
@@ -14,7 +16,6 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  Loader2,
   CheckCircle2,
   ShieldCheck,
   BrainCircuit,
@@ -82,6 +83,7 @@ export default function LoginPage() {
   const [twoFactorError, setTwoFactorError] = useState("");
   const [tempToken, setTempToken] = useState("");
   const [shakeKey, setShakeKey] = useState(0);
+  const [passwordFocused, setPasswordFocused] = useState(false);
   const { login, complete2FALogin } = useAuth();
   const router = useRouter();
   const identifierRef = useRef<HTMLInputElement>(null);
@@ -106,6 +108,19 @@ export default function LoginPage() {
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   }, [identifier, password]);
+
+  // Login animation reference: live password strength feedback.
+  const passwordStrength = useMemo(() => {
+    if (!password) return null;
+    const strong = password.length >= 12 && /[A-Z]/.test(password) && /[0-9\W]/.test(password);
+    if (strong) return { score: 3, strong: true, text: "Strong. Long beats clever." };
+    const missing = Math.max(1, 12 - password.length);
+    return {
+      score: password.length >= 8 ? 2 : 1,
+      strong: false,
+      text: `Weak. Add ${missing} more character${missing === 1 ? "" : "s"}.`,
+    };
+  }, [password]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -367,7 +382,7 @@ export default function LoginPage() {
                     >
                       {loading ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <OrbitLoader className="w-4 h-4" />
                           Verifying...
                         </>
                       ) : (
@@ -391,7 +406,11 @@ export default function LoginPage() {
                   </form>
                 ) : (
                   <form className="space-y-5" onSubmit={handleSubmit} noValidate>
-                    <div>
+                    <motion.div
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: 0.16 }}
+                    >
                       <div className="relative">
                         <Input
                           ref={identifierRef}
@@ -426,10 +445,19 @@ export default function LoginPage() {
                           {fieldErrors.identifier}
                         </p>
                       )}
-                    </div>
+                    </motion.div>
 
                     <div>
-                      <div className="relative">
+                      <motion.div
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: 0.24 }}
+                        className="relative"
+                      >
+                        <PasswordOrbit
+                          active={passwordFocused || password.length > 0}
+                          strong={passwordStrength?.strong}
+                        />
                         <Input
                           label="Password"
                           type={showPassword ? "text" : "password"}
@@ -440,6 +468,8 @@ export default function LoginPage() {
                           aria-invalid={!!fieldErrors.password}
                           aria-describedby={fieldErrors.password ? "password-error" : undefined}
                           value={password}
+                          onFocus={() => setPasswordFocused(true)}
+                          onBlur={() => setPasswordFocused(false)}
                           onChange={(e) => {
                             setPassword(e.target.value);
                             if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
@@ -450,11 +480,52 @@ export default function LoginPage() {
                           type="button"
                           onClick={() => setShowPassword((s) => !s)}
                           aria-label={showPassword ? "Hide password" : "Show password"}
-                          className="absolute right-3 top-[42px] text-white/40 hover:text-white transition-colors p-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6C63FF]/50"
+                          className="absolute right-3 top-[42px] z-20 text-white/40 hover:text-white transition-colors p-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6C63FF]/50"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
-                      </div>
+                      </motion.div>
+
+                      {/* Reference-style animated password strength feedback */}
+                      <AnimatePresence>
+                        {passwordStrength && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -6, height: 0 }}
+                            animate={{ opacity: 1, y: 0, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="mt-2 flex items-center gap-2.5">
+                              <div className="flex h-1.5 flex-1 gap-1.5">
+                                {[1, 2, 3].map((i) => (
+                                  <motion.span
+                                    key={i}
+                                    initial={{ scaleX: 0.2, opacity: 0.3 }}
+                                    animate={{
+                                      scaleX: i <= passwordStrength.score ? 1 : 0.2,
+                                      opacity: i <= passwordStrength.score ? 1 : 0.3,
+                                    }}
+                                    transition={{ duration: 0.35 }}
+                                    className={`h-full flex-1 origin-left rounded-full ${
+                                      i <= passwordStrength.score
+                                        ? passwordStrength.strong
+                                          ? "bg-emerald-400"
+                                          : i === 2
+                                            ? "bg-amber-400"
+                                            : "bg-red-400"
+                                        : "bg-white/10"
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                              <span className={`text-[11px] whitespace-nowrap ${passwordStrength.strong ? "text-emerald-400" : "text-amber-300/80"}`}>
+                                {passwordStrength.text}
+                              </span>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
                       {fieldErrors.password && (
                         <p id="password-error" className="sr-only">
                           {fieldErrors.password}
@@ -489,7 +560,7 @@ export default function LoginPage() {
                     >
                       {loading ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <OrbitLoader className="w-4 h-4" />
                           Signing in...
                         </>
                       ) : (

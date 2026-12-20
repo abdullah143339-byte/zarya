@@ -8,7 +8,9 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import Logo from "@/components/ui/Logo";
-import { Mail, Lock, Eye, EyeOff, User, ArrowRight, Check, Loader2 } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, User, ArrowRight, Check } from "lucide-react";
+import OrbitLoader from "@/components/ui/OrbitLoader";
+import PasswordOrbit from "@/components/ui/PasswordOrbit";
 import { useAuth } from "@/providers/AuthProvider";
 
 export default function SignupPage() {
@@ -133,6 +135,7 @@ export default function SignupPage() {
               required
             />
             <div className="relative">
+              <PasswordOrbit active={password.length > 0} />
               <Input
                 label="Password"
                 type={showPassword ? "text" : "password"}
@@ -145,7 +148,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-[42px] text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-3 top-[42px] z-20 text-muted-foreground hover:text-foreground transition-colors"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -182,7 +185,7 @@ export default function SignupPage() {
             <Button className="w-full" size="lg" type="submit" disabled={loading}>
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <OrbitLoader className="w-4 h-4" />
                   Creating account...
                 </>
               ) : (

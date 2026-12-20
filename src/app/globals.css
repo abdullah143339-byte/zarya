@@ -814,4 +814,33 @@ html.dark .chat-canvas {
 @keyframes floaty {
   0%, 100% { transform: translateY(0px); opacity: 0.5; }
   50% { transform: translateY(-18px); opacity: 1; }
-} 
+}
+
+/* ZARYA galaxy/orbit loading + password-field animation */
+@keyframes zarya-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes zarya-orbit-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes zarya-orbit-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(1.02); }
+}
+.zarya-orbit-spin {
+  animation: zarya-orbit 1.6s linear infinite;
+}
+.zarya-orbit-spin-reverse {
+  animation: zarya-orbit-reverse 1.1s linear infinite;
+}
+.zarya-orbit-slow {
+  animation: zarya-orbit 4.5s linear infinite;
+}
+.zarya-orbit-slow-reverse {
+  animation: zarya-orbit-reverse 3.2s linear infinite;
+}
+.zarya-orbit-field {
+  animation: zarya-orbit-pulse 2.4s ease-in-out infinite;
+}
