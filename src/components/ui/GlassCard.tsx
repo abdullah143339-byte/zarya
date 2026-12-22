@@ -26,7 +26,7 @@ export default function GlassCard({
       transition={{ duration: 0.45, ease: ZARYA_EASE }}
       whileHover={hover ? { y: -3, transition: { duration: 0.25, ease: ZARYA_EASE } } : undefined}
       className={cn(
-        "glass rounded-2xl transition-shadow duration-300",
+        "zarya-lux-panel glass rounded-2xl transition-shadow duration-300",
         hover && "hover-glow zarya-hover-lift",
         {
           "p-3": padding === "sm",
