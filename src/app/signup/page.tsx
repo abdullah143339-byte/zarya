@@ -144,6 +144,7 @@ export default function SignupPage() {
                 type={showPassword ? "text" : "password"}
                 placeholder="Create a strong password"
                 icon={<Lock className="w-4 h-4" />}
+                className="zarya-input-stylish"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required

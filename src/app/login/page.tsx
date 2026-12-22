@@ -39,7 +39,7 @@ interface AuthError extends Error {
 }
 
 const FIELD_CLASS =
-  "bg-[#1D222C] border border-white/10 text-white placeholder:text-white/35 " +
+  "zarya-input-stylish bg-[#1D222C] border border-white/10 text-white placeholder:text-white/35 " +
   "focus:ring-[#6C63FF]/60 focus:border-[#6C63FF] focus:bg-[#1D222C]";
 
 function GoogleIcon() {
@@ -487,11 +487,7 @@ export default function LoginPage() {
                       >
                         <PasswordOrbit active={passwordFocused || password.length > 0} />
                         {!showPassword && password && (
-                          <PasswordReaction
-                            value={password}
-                            state={passwordReaction}
-                            masked={false}
-                          />
+                          <PasswordReaction value={password} state={passwordReaction} masked />
                         )}
                         <Input
                           label="Password"

@@ -7,19 +7,20 @@ export type PasswordReactionState = "idle" | "checking" | "wrong" | "success";
 interface PasswordReactionProps {
   value: string;
   state: PasswordReactionState;
-  /** Show dots instead of the actual characters. */
+  /** Keep the password hidden — render stylised orbs instead of real characters. */
   masked?: boolean;
 }
 
 /**
- * Cinematic password feedback.
- * - wrong: every character drops, tumbles and fades
- * - success: every character flies into the centre and becomes a glowing tick
+ * Premium masked password field.
+ * - idle: every typed character becomes a floating neon orb
+ * - wrong: every orb drops, tumbles and fades
+ * - success: every orb flies into the centre and becomes a glowing tick
  */
 export default function PasswordReaction({
   value,
   state,
-  masked = false,
+  masked = true,
 }: PasswordReactionProps) {
   const chars = Array.from(value).slice(0, 28);
   if (!chars.length) return null;
@@ -31,13 +32,14 @@ export default function PasswordReaction({
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-11 top-[24px] z-10 flex h-11 items-center overflow-visible"
+      className="pointer-events-none absolute inset-x-11 top-[26px] z-10 flex h-11 items-center overflow-visible"
     >
-      <div className="flex items-center gap-1 font-mono text-[15px] tracking-[0.12em]">
+      <div className="zarya-pass-track flex items-center gap-2">
         {chars.map((char, i) => (
           <motion.span
             key={i}
-            className="inline-block text-[#C4B5FD] drop-shadow-[0_0_8px_rgba(167,139,250,0.75)]"
+            className="inline-flex h-4 w-4 items-center justify-center"
+            style={{ "--i": i } as React.CSSProperties}
             initial={{ opacity: 0, y: 4 }}
             animate={
               wrong
@@ -72,7 +74,11 @@ export default function PasswordReaction({
                 : { duration: 0.22 }
             }
           >
-            {masked ? "•" : char}
+            {masked ? (
+              <span className={`zarya-pass-orb ${i % 3 === 2 ? "zarya-pass-orb-alt" : ""}`} />
+            ) : (
+              <span className="zarya-pass-char">{char}</span>
+            )}
           </motion.span>
         ))}
       </div>
