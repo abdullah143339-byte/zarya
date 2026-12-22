@@ -8,8 +8,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Logo from "@/components/ui/Logo";
 import OrbitLoader from "@/components/ui/OrbitLoader";
-import PasswordOrbit from "@/components/ui/PasswordOrbit";
-import PasswordReaction, { type PasswordReactionState } from "@/components/ui/PasswordReaction";
+import PandaGuardian, { type PandaStatus } from "@/components/ui/PandaGuardian";
 import { useAuth } from "@/providers/AuthProvider";
 import {
   Mail,
@@ -39,8 +38,8 @@ interface AuthError extends Error {
 }
 
 const FIELD_CLASS =
-  "zarya-input-stylish bg-[#1D222C] border border-white/10 text-white placeholder:text-white/35 " +
-  "focus:ring-[#6C63FF]/60 focus:border-[#6C63FF] focus:bg-[#1D222C]";
+  "zarya-input-stylish zarya-lux-input bg-[#181C24] border border-white/10 text-white placeholder:text-white/35 " +
+  "focus:ring-[#E8C99B]/40 focus:border-[#E8C99B]/50 focus:bg-[#1B202A]";
 
 function GoogleIcon() {
   return (
@@ -84,8 +83,7 @@ export default function LoginPage() {
   const [twoFactorError, setTwoFactorError] = useState("");
   const [tempToken, setTempToken] = useState("");
   const [shakeKey, setShakeKey] = useState(0);
-  const [passwordFocused, setPasswordFocused] = useState(false);
-  const [passwordReaction, setPasswordReaction] = useState<PasswordReactionState>("idle");
+  const [pandaStatus, setPandaStatus] = useState<PandaStatus>("idle");
   const { login, complete2FALogin } = useAuth();
   const router = useRouter();
   const identifierRef = useRef<HTMLInputElement>(null);
@@ -115,11 +113,12 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     if (!validate()) {
-      setPasswordReaction("wrong");
+      setPandaStatus("wrong");
       setShakeKey((k) => k + 1);
+      setTimeout(() => setPandaStatus("idle"), 1600);
       return;
     }
-    setPasswordReaction("checking");
+    setPandaStatus("checking");
     setLoading(true);
     try {
       await login(identifier.trim(), password);
@@ -128,21 +127,21 @@ export default function LoginPage() {
       } else {
         localStorage.removeItem("novax_remembered_identifier");
       }
-      setPasswordReaction("success");
+      setPandaStatus("success");
       setSuccess(true);
       setTimeout(() => router.push("/dashboard"), 1100);
     } catch (err) {
       const e = err as AuthError;
       if (e?.tempToken) {
-        setPasswordReaction("idle");
+        setPandaStatus("idle");
         setTempToken(e.tempToken);
         setTwoFactorStep(true);
         setTwoFactorError("");
       } else {
-        setPasswordReaction("wrong");
+        setPandaStatus("wrong");
         setError(e?.message || "Invalid credentials. Please try again.");
         setShakeKey((k) => k + 1);
-        setTimeout(() => setPasswordReaction("idle"), 1400);
+        setTimeout(() => setPandaStatus("idle"), 1600);
       }
     } finally {
       setLoading(false);
@@ -173,21 +172,21 @@ export default function LoginPage() {
   };
 
   const socialButtonCls =
-    "zarya-pressable zarya-focus-ring flex items-center justify-center gap-2.5 h-11 rounded-xl bg-[#1D222C] border border-white/10 " +
-    "text-sm font-medium text-white hover:bg-[#232936] hover:border-white/20 " +
-    "focus:outline-none focus:ring-2 focus:ring-[#6C63FF]/50";
+    "zarya-pressable zarya-focus-ring flex items-center justify-center gap-2.5 h-11 rounded-xl bg-[#191E27] border border-white/10 " +
+    "text-sm font-medium text-white/90 hover:bg-[#222834] hover:border-[#E8C99B]/30 hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)] " +
+    "focus:outline-none focus:ring-2 focus:ring-[#E8C99B]/40";
 
   return (
     <div className="min-h-screen bg-[#0F1115] text-white overflow-hidden relative flex">
       <div
         aria-hidden
-        className="absolute top-[-10%] left-[-5%] w-[45vw] h-[45vw] rounded-full blur-[140px] opacity-30 pointer-events-none"
-        style={{ background: "radial-gradient(circle, #6C63FF 0%, transparent 70%)" }}
+        className="zarya-atmo-drift-a absolute top-[-10%] left-[-5%] w-[45vw] h-[45vw] rounded-full blur-[140px] opacity-20 pointer-events-none"
+        style={{ background: "radial-gradient(circle, #D4AF7A 0%, transparent 70%)" }}
       />
       <div
         aria-hidden
-        className="absolute bottom-[-15%] right-[-5%] w-[40vw] h-[40vw] rounded-full blur-[140px] opacity-25 pointer-events-none"
-        style={{ background: "radial-gradient(circle, #7C3AED 0%, transparent 70%)" }}
+        className="zarya-atmo-drift-b absolute bottom-[-15%] right-[-5%] w-[40vw] h-[40vw] rounded-full blur-[140px] opacity-20 pointer-events-none"
+        style={{ background: "radial-gradient(circle, #6C63FF 0%, transparent 70%)" }}
       />
       <div
         aria-hidden
@@ -236,7 +235,7 @@ export default function LoginPage() {
               className="text-5xl xl:text-6xl font-bold leading-[1.05] tracking-tight"
             >
               Welcome back to
-              <span className="block mt-2 bg-gradient-to-r from-[#6C63FF] via-[#A78BFA] to-[#7C3AED] bg-clip-text text-transparent">
+              <span className="zarya-gold-text block mt-2">
                 the AI-first network.
               </span>
             </motion.h1>
@@ -259,8 +258,8 @@ export default function LoginPage() {
                   transition={{ duration: 0.5, delay: 0.3 + i * 0.1 }}
                   className="flex items-start gap-3.5"
                 >
-                  <div className="w-10 h-10 shrink-0 rounded-xl bg-[#171B22] border border-white/10 flex items-center justify-center">
-                    <f.icon className="w-5 h-5 text-[#6C63FF]" />
+                  <div className="zarya-lux-icon w-10 h-10 shrink-0 rounded-xl bg-[#171B22] border border-white/10 flex items-center justify-center">
+                    <f.icon className="w-5 h-5 text-[#D4AF7A]" />
                   </div>
                   <div>
                     <p className="font-semibold text-sm text-white">{f.title}</p>
@@ -281,20 +280,21 @@ export default function LoginPage() {
           </motion.p>
         </aside>
 
-        <main className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10">
+        <main className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10 py-12">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="relative w-full max-w-md"
+            className="relative flex w-full max-w-md flex-col items-center"
           >
+            <PandaGuardian showPassword={showPassword} status={pandaStatus} />
             <div
               aria-hidden
               className="zarya-card-aura pointer-events-none absolute -inset-2 rounded-[2.25rem]"
             />
             <div
-              className="relative z-10 zarya-hover-lift rounded-3xl p-8 sm:p-10 shadow-2xl shadow-black/50 backdrop-blur-xl border border-white/10"
-              style={{ background: "rgba(23, 27, 34, 0.85)" }}
+              className="zarya-lux-card relative z-10 zarya-hover-lift w-full rounded-[28px] p-8 pt-11 sm:p-10 sm:pt-12 shadow-2xl shadow-black/60 backdrop-blur-xl"
+              style={{ background: "rgba(23, 27, 34, 0.9)" }}
             >
               <div className="lg:hidden mb-8 text-center">
                 <Link href="/" className="inline-flex items-center gap-2.5" aria-label="ZARYA home">
@@ -405,8 +405,8 @@ export default function LoginPage() {
                       )}
                     </div>
                     <Button
-                      className="w-full h-12 rounded-xl font-semibold"
-                      style={{ background: "linear-gradient(135deg, #6C63FF, #7C3AED)" }}
+                      className="zarya-lux-btn w-full h-12 rounded-xl font-semibold tracking-[0.04em] text-[#0D1016]"
+                      style={{ background: "linear-gradient(115deg, #E8C99B 0%, #D4AF7A 42%, #F3DFC0 75%, #C89B63 100%)" }}
                       size="lg"
                       type="submit"
                       disabled={loading}
@@ -485,25 +485,19 @@ export default function LoginPage() {
                         transition={{ duration: 0.5, delay: 0.24 }}
                         className="relative"
                       >
-                        <PasswordOrbit active={passwordFocused || password.length > 0} />
-                        {!showPassword && password && (
-                          <PasswordReaction value={password} state={passwordReaction} masked />
-                        )}
                         <Input
                           label="Password"
                           type={showPassword ? "text" : "password"}
                           placeholder="Enter your password"
                           autoComplete="current-password"
                           icon={<Lock className="w-4 h-4" />}
-                          className={`${FIELD_CLASS} ${!showPassword && password ? "text-transparent!" : ""}`}
+                          className={FIELD_CLASS}
                           aria-invalid={!!fieldErrors.password}
                           aria-describedby={fieldErrors.password ? "password-error" : undefined}
                           value={password}
-                          onFocus={() => setPasswordFocused(true)}
-                          onBlur={() => setPasswordFocused(false)}
                           onChange={(e) => {
                             setPassword(e.target.value);
-                            setPasswordReaction("idle");
+                            if (pandaStatus === "wrong") setPandaStatus("idle");
                             if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
                           }}
                           error={fieldErrors.password}
@@ -512,9 +506,25 @@ export default function LoginPage() {
                           type="button"
                           onClick={() => setShowPassword((s) => !s)}
                           aria-label={showPassword ? "Hide password" : "Show password"}
-                          className="absolute right-3 top-[42px] z-20 text-white/40 hover:text-white transition-colors p-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6C63FF]/50"
+                          aria-pressed={showPassword}
+                          className={`zarya-pressable zarya-focus-ring absolute right-2.5 top-[38px] z-20 flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                            showPassword
+                              ? "border-[#E8C99B]/40 bg-[#E8C99B]/10 text-[#E8C99B]"
+                              : "border-transparent text-white/45 hover:border-white/10 hover:bg-white/5 hover:text-white"
+                          }`}
                         >
-                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          <AnimatePresence mode="wait" initial={false}>
+                            <motion.span
+                              key={showPassword ? "off" : "on"}
+                              initial={{ opacity: 0, rotate: -22, scale: 0.85 }}
+                              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                              exit={{ opacity: 0, rotate: 22, scale: 0.85 }}
+                              transition={{ duration: 0.18 }}
+                              className="flex items-center justify-center"
+                            >
+                              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </motion.span>
+                          </AnimatePresence>
                         </button>
                       </motion.div>
 
@@ -531,34 +541,34 @@ export default function LoginPage() {
                           type="checkbox"
                           checked={rememberMe}
                           onChange={(e) => setRememberMe(e.target.checked)}
-                          className="w-4 h-4 rounded border-white/20 bg-transparent accent-[#6C63FF] cursor-pointer"
+                          className="w-4 h-4 rounded border-white/20 bg-transparent accent-[#D4AF7A] cursor-pointer"
                         />
                         Remember me
                       </label>
                       <Link
                         href="/forgot-password"
-                        className="text-sm text-[#6C63FF] hover:text-[#8B84FF] font-medium transition-colors"
+                        className="text-sm text-[#E8C99B] hover:text-[#F3DFC0] font-medium transition-colors"
                       >
                         Forgot password?
                       </Link>
                     </div>
 
                     <Button
-                      className="w-full h-12 rounded-xl font-semibold shadow-lg shadow-[#6C63FF]/25 hover:shadow-[#6C63FF]/40"
-                      style={{ background: "linear-gradient(135deg, #6C63FF, #7C3AED)" }}
+                      className="zarya-lux-btn group w-full h-12 rounded-xl font-semibold tracking-[0.04em] text-[#0D1016]"
+                      style={{ background: "linear-gradient(115deg, #E8C99B 0%, #D4AF7A 42%, #F3DFC0 75%, #C89B63 100%)" }}
                       size="lg"
                       type="submit"
                       disabled={loading}
                     >
                       {loading ? (
                         <>
-                          <OrbitLoader size={16} />
+                          <OrbitLoader size={16} tone="gold" />
                           Signing in...
                         </>
                       ) : (
                         <>
                           Sign In
-                          <ArrowRight className="w-4 h-4" />
+                          <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                         </>
                       )}
                     </Button>

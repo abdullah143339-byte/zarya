@@ -164,6 +164,13 @@ body {
   overscroll-behavior-y: none;
 }
 
+html.dark body {
+  background-image:
+    radial-gradient(85% 45% at 50% -10%, rgba(212, 175, 122, 0.035), transparent 65%),
+    radial-gradient(65% 45% at 100% 100%, rgba(108, 99, 255, 0.04), transparent 65%);
+  background-repeat: no-repeat;
+}
+
 ::selection {
   background: var(--accent);
   color: var(--accent-foreground);
@@ -375,14 +382,44 @@ html.light .bg-gradient-mesh {
 .btn-premium::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
-  opacity: 0;
-  transition: opacity 0.2s;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  pointer-events: none;
 }
 
 .btn-premium:hover::after {
-  opacity: 1;
+  animation: zarya-sheen-sweep 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* App-wide luxury header hairline */
+.zarya-lux-header {
+  position: relative;
+}
+.zarya-lux-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 5%, rgba(212, 175, 122, 0.28) 50%, transparent 95%);
+  pointer-events: none;
+}
+
+/* App-wide luxury input focus polish */
+.zarya-input-focus {
+  transition:
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.zarya-input-focus:focus {
+  box-shadow: 0 0 0 3px rgba(212, 175, 122, 0.11), 0 6px 20px rgba(0, 0, 0, 0.16);
 }
 
 /* ============================================
@@ -883,6 +920,11 @@ html.dark .chat-canvas {
   --zarya-o2: #059669;
   --zarya-o3: #a78bfa;
 }
+.zarya-orbit-loader[data-tone="gold"] {
+  --zarya-o1: #e8c99b;
+  --zarya-o2: #b58a55;
+  --zarya-o3: #6c63ff;
+}
 .zarya-orbit-stage {
   position: relative;
   width: var(--zarya-orbit-size, 48px);
@@ -1030,10 +1072,11 @@ html.dark .chat-canvas {
 }
 @media (hover: hover) {
   .zarya-hover-lift:hover {
-    transform: translate3d(0, -2px, 0);
+    transform: translate3d(0, -3px, 0);
     box-shadow:
-      0 0 0 1px rgba(167, 139, 250, 0.16),
-      0 10px 30px rgba(76, 29, 149, 0.16);
+      0 0 0 1px rgba(232, 201, 155, 0.2),
+      0 14px 40px rgba(76, 29, 149, 0.14),
+      0 10px 30px rgba(212, 175, 122, 0.07);
   }
 }
 .zarya-ripple {
@@ -1046,7 +1089,7 @@ html.dark .chat-canvas {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.5), transparent 65%);
+  background: radial-gradient(circle at center, rgba(232, 201, 155, 0.4), transparent 65%);
   transform: scale(0);
   opacity: 0;
   pointer-events: none;
@@ -1056,88 +1099,165 @@ html.dark .chat-canvas {
   animation: zarya-ripple 0.55s ease-out;
 }
 .zarya-focus-ring:focus-visible {
-  outline: 2px solid rgba(167, 139, 250, 0.8);
+  outline: 2px solid rgba(232, 201, 155, 0.85);
   outline-offset: 2px;
 }
 
-/* Rotating neon aura behind the auth card */
+/* Rotating champagne-and-violet aura behind the auth card */
 .zarya-card-aura {
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(108, 99, 255, 0.55) 70deg,
-    rgba(167, 139, 250, 0.5) 140deg,
-    transparent 210deg,
-    rgba(124, 58, 237, 0.4) 300deg,
+    rgba(232, 201, 155, 0.5) 65deg,
+    rgba(167, 139, 250, 0.32) 145deg,
+    transparent 215deg,
+    rgba(212, 175, 122, 0.42) 300deg,
     transparent 360deg
   );
-  filter: blur(22px);
-  opacity: 0.32;
-  animation: zarya-orbit 9s linear infinite;
+  filter: blur(24px);
+  opacity: 0.34;
+  animation: zarya-orbit 12s linear infinite;
   will-change: transform;
 }
 
-/* Premium masked password glyphs — hidden characters, stylish orbs */
-@keyframes zarya-pass-float {
-  0%, 100% { opacity: 0.82; transform: translateY(0) scale(1); }
-  50% { opacity: 1; transform: translateY(-2px) scale(1.08); }
+/* ============================================
+   ZARYA LUXURY DESIGN SYSTEM
+   Obsidian + champagne gold + soft violet.
+   ============================================ */
+
+@keyframes zarya-sheen-sweep {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  100% { transform: translateX(240%) skewX(-20deg); }
 }
-@keyframes zarya-pass-ring {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+@keyframes zarya-atmo-drift-a {
+  0%, 100% { transform: translate3d(-3%, -2%, 0) scale(1); }
+  50% { transform: translate3d(4%, 3%, 0) scale(1.08); }
 }
-.zarya-pass-track {
-  position: relative;
-  padding: 2px 0;
+@keyframes zarya-atmo-drift-b {
+  0%, 100% { transform: translate3d(3%, 2%, 0) scale(1.06); }
+  50% { transform: translate3d(-4%, -3%, 0) scale(0.96); }
 }
-.zarya-pass-track::after {
+
+.zarya-atmo-drift-a { animation: zarya-atmo-drift-a 44s ease-in-out infinite; will-change: transform; }
+.zarya-atmo-drift-b { animation: zarya-atmo-drift-b 56s ease-in-out infinite; will-change: transform; }
+.zarya-guardian-orbit { animation: zarya-orbit 28s linear infinite; will-change: transform; }
+
+.zarya-gold-text {
+  background: linear-gradient(110deg, #f6e7cf 0%, #e8c99b 34%, #cfa468 62%, #b49bf5 100%);
+  background-size: 180% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-shift 9s ease infinite;
+}
+
+/* Metallic light sweep used on buttons and plaques */
+.zarya-sheen {
+  overflow: hidden;
+}
+.zarya-sheen::before {
   content: '';
   position: absolute;
+  top: 0;
+  bottom: 0;
   left: 0;
-  right: 0;
-  bottom: -4px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.45), transparent);
-  opacity: 0.7;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
 }
-.zarya-pass-orb {
+.zarya-sheen:hover::before,
+.zarya-lux-btn:hover .zarya-sheen::before {
+  animation: zarya-sheen-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Luxury card: hairline champagne crown + layered depth */
+.zarya-lux-card {
   position: relative;
-  display: block;
-  height: 13px;
-  width: 13px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #c4b5fd 32%, #7c3aed 68%, #4c1d95 100%);
+  border: 1px solid rgba(232, 201, 155, 0.16);
   box-shadow:
-    0 0 12px rgba(167, 139, 250, 0.65),
-    inset 0 0 4px rgba(255, 255, 255, 0.55);
-  animation: zarya-pass-float 2.4s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -0.12s);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    0 0 60px rgba(212, 175, 122, 0.05);
 }
-.zarya-pass-orb::after {
+.zarya-lux-card::before {
   content: '';
   position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1px dashed rgba(167, 139, 250, 0.32);
-  animation: zarya-pass-ring 6s linear infinite;
+  inset: -1px -1px auto -1px;
+  height: 1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent 8%, rgba(232, 201, 155, 0.65) 50%, transparent 92%);
+  pointer-events: none;
 }
-.zarya-pass-orb-alt {
-  border-radius: 4px;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #67e8f9 35%, #0891b2 72%, #155e75 100%);
+
+/* Luxury input: obsidian well, champagne focus, refined masked bullets */
+.zarya-lux-input {
+  height: 46px !important;
+  border-radius: 12px !important;
+  background: #161a22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background-color 0.28s ease;
+}
+.zarya-lux-input:hover {
+  border-color: rgba(232, 201, 155, 0.24) !important;
+}
+.zarya-lux-input:focus {
+  background: #1a1f2a !important;
+  border-color: rgba(232, 201, 155, 0.55) !important;
   box-shadow:
-    0 0 12px rgba(103, 232, 249, 0.5),
-    inset 0 0 4px rgba(255, 255, 255, 0.5);
+    0 0 0 3px rgba(212, 175, 122, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.3),
+    inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
-.zarya-pass-orb-alt::after {
-  border-color: rgba(103, 232, 249, 0.32);
-  animation-direction: reverse;
+.zarya-lux-input[type="password"] {
+  letter-spacing: 0.28em;
+  font-size: 16px;
 }
-.zarya-pass-char {
-  font-family: var(--font-geist-mono, ui-monospace, monospace);
-  font-size: 15px;
-  letter-spacing: 0.1em;
-  color: #c4b5fd;
-  text-shadow: 0 0 10px rgba(167, 139, 250, 0.75);
+
+/* Luxury primary button sheen */
+.zarya-lux-btn {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 12px 30px rgba(212, 175, 122, 0.18),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, filter 0.3s ease;
+}
+.zarya-lux-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  pointer-events: none;
+}
+.zarya-lux-btn:hover {
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 16px 38px rgba(212, 175, 122, 0.28),
+    0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.zarya-lux-btn:hover::after {
+  animation: zarya-sheen-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.zarya-lux-btn:active {
+  transform: scale(0.985) !important;
+}
+
+/* Luxury icon tile */
+.zarya-lux-icon {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.zarya-lux-icon:hover {
+  border-color: rgba(232, 201, 155, 0.35);
+  box-shadow: 0 8px 24px rgba(212, 175, 122, 0.12);
+  transform: translateY(-2px);
 }
 
 /* Stylish auth input typography (login/signup) */
@@ -1147,8 +1267,8 @@ html.dark .chat-canvas {
   letter-spacing: 0.045em;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.95);
-  text-shadow: 0 0 18px rgba(167, 139, 250, 0.12);
-  caret-color: #a78bfa;
+  text-shadow: 0 0 18px rgba(232, 201, 155, 0.08);
+  caret-color: #e8c99b;
 }
 .zarya-input-stylish::placeholder {
   letter-spacing: 0.01em;
@@ -1156,7 +1276,7 @@ html.dark .chat-canvas {
   color: rgba(255, 255, 255, 0.35);
 }
 .zarya-input-stylish:focus {
-  text-shadow: 0 0 20px rgba(167, 139, 250, 0.2);
+  text-shadow: 0 0 20px rgba(232, 201, 155, 0.14);
 }
 
 /* Small particle burst used by success states */
@@ -1167,8 +1287,8 @@ html.dark .chat-canvas {
   width: 4px;
   height: 4px;
   border-radius: 999px;
-  background: #a78bfa;
-  box-shadow: 0 0 10px 2px rgba(167, 139, 250, 0.7);
+  background: #e8c99b;
+  box-shadow: 0 0 10px 2px rgba(232, 201, 155, 0.7);
   animation: zarya-burst 0.7s ease-out forwards;
 }
 @keyframes zarya-burst {
@@ -1199,8 +1319,10 @@ html.dark .chat-canvas {
   .zarya-ripple::after,
   .zarya-card-aura,
   .zarya-burst-particle,
-  .zarya-pass-orb,
-  .zarya-pass-orb::after {
+  .zarya-atmo-drift-a,
+  .zarya-atmo-drift-b,
+  .zarya-guardian-orbit,
+  .zarya-gold-text {
     animation: none !important;
   }
   .zarya-pressable:active,

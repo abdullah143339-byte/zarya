@@ -48,7 +48,7 @@ export default function DashboardLayout({
     return (
       <div className="min-h-dvh bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-primary">
-          <OrbitLoader size={56} label="Loading ZARYA..." />
+          <OrbitLoader size={56} label="Loading ZARYA..." tone="gold" />
         </div>
       </div>
     );
@@ -62,7 +62,7 @@ export default function DashboardLayout({
       <MobileNav />
 
       <div className="md:pl-16 lg:pl-64 pt-[calc(env(safe-area-inset-top)+3.5rem)] lg:pt-0 pb-[calc(env(safe-area-inset-bottom)+4rem)] md:pb-0">
-        <header className="hidden lg:flex items-center justify-between px-8 h-16 border-b border-border bg-surface/30 backdrop-blur-md">
+        <header className="zarya-lux-header hidden lg:flex items-center justify-between px-8 h-16 border-b border-border bg-surface/30 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <HeaderSearch />
           </div>
@@ -96,10 +96,10 @@ export default function DashboardLayout({
         <AnimatePresence mode="wait">
           <motion.div
             key={pathname}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -8, filter: "blur(3px)" }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           >
             <main className="p-4 lg:p-8">{children}</main>
           </motion.div>

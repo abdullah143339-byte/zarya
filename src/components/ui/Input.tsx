@@ -25,7 +25,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             className={cn(
-              "w-full h-11 rounded-xl bg-muted border border-border px-4 text-sm text-foreground",
+              "zarya-input-focus w-full h-11 rounded-xl bg-muted border border-border px-4 text-sm text-foreground",
               "placeholder:text-muted-foreground/50",
               "focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary",
               "transition-all duration-200",

@@ -10,7 +10,7 @@ export interface OrbitLoaderProps {
   label?: string;
   /** Optional 0-100 progress indicator below the orbit. */
   progress?: number;
-  tone?: "violet" | "cyan" | "emerald";
+  tone?: "violet" | "cyan" | "emerald" | "gold";
 }
 
 /**

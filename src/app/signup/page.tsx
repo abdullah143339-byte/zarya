@@ -10,7 +10,6 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import Logo from "@/components/ui/Logo";
 import { Mail, Lock, Eye, EyeOff, User, ArrowRight, Check } from "lucide-react";
 import OrbitLoader from "@/components/ui/OrbitLoader";
-import PasswordOrbit from "@/components/ui/PasswordOrbit";
 import { useAuth } from "@/providers/AuthProvider";
 import { modalOverlay, modalPanel } from "@/lib/motion";
 
@@ -82,7 +81,7 @@ export default function SignupPage() {
         transition={{ duration: 0.8 }}
         className="w-full max-w-md"
       >
-        <div className="zarya-hover-lift glass-strong rounded-3xl p-8 sm:p-10 shadow-elevated">
+        <div className="zarya-lux-card zarya-hover-lift glass-strong rounded-3xl p-8 sm:p-10 shadow-elevated">
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-6">
               <Logo size={40} rounded="rounded-xl" />
@@ -107,6 +106,7 @@ export default function SignupPage() {
                 type="text"
                 placeholder="John"
                 icon={<User className="w-4 h-4" />}
+                className="zarya-input-stylish zarya-lux-input"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 required
@@ -115,6 +115,7 @@ export default function SignupPage() {
                 label="Last Name"
                 type="text"
                 placeholder="Doe"
+                className="zarya-input-stylish zarya-lux-input"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 required
@@ -124,6 +125,7 @@ export default function SignupPage() {
               label="Username"
               type="text"
               placeholder="johndoe"
+              className="zarya-input-stylish zarya-lux-input"
               value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, ""))}
               required
@@ -133,18 +135,18 @@ export default function SignupPage() {
               type="email"
               placeholder="you@example.com"
               icon={<Mail className="w-4 h-4" />}
+              className="zarya-input-stylish zarya-lux-input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
             <div className="relative">
-              <PasswordOrbit active={password.length > 0} />
               <Input
                 label="Password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Create a strong password"
                 icon={<Lock className="w-4 h-4" />}
-                className="zarya-input-stylish"
+                className="zarya-input-stylish zarya-lux-input"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -186,10 +188,16 @@ export default function SignupPage() {
               </span>
             </label>
 
-            <Button className="w-full" size="lg" type="submit" disabled={loading}>
+            <Button
+              className="zarya-lux-btn w-full font-semibold tracking-[0.04em] text-[#0D1016]"
+              style={{ background: "linear-gradient(115deg, #E8C99B 0%, #D4AF7A 42%, #F3DFC0 75%, #C89B63 100%)" }}
+              size="lg"
+              type="submit"
+              disabled={loading}
+            >
               {loading ? (
                 <>
-                  <OrbitLoader size={16} />
+                  <OrbitLoader size={16} tone="gold" />
                   Creating account...
                 </>
               ) : (
