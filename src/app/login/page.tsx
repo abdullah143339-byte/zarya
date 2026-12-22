@@ -107,7 +107,7 @@ export default function LoginPage() {
     if (!validate()) {
       setPandaStatus("wrong");
       setShakeKey((k) => k + 1);
-      setTimeout(() => setPandaStatus("idle"), 1600);
+      setTimeout(() => setPandaStatus("idle"), 2600);
       return;
     }
     setPandaStatus("checking");
@@ -121,7 +121,7 @@ export default function LoginPage() {
       }
       setPandaStatus("success");
       setSuccess(true);
-      setTimeout(() => router.push("/dashboard"), 1100);
+      setTimeout(() => router.push("/dashboard"), 1700);
     } catch (err) {
       const e = err as AuthError;
       if (e?.tempToken) {
@@ -133,7 +133,7 @@ export default function LoginPage() {
         setPandaStatus("wrong");
         setError(e?.message || "Invalid credentials. Please try again.");
         setShakeKey((k) => k + 1);
-        setTimeout(() => setPandaStatus("idle"), 1600);
+        setTimeout(() => setPandaStatus("idle"), 2600);
       }
     } finally {
       setLoading(false);
@@ -272,7 +272,7 @@ export default function LoginPage() {
           </motion.p>
         </aside>
 
-        <main className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10 py-12">
+        <main className="w-full lg:w-1/2 flex items-center justify-center px-6 sm:px-10 pt-56 pb-14 sm:pt-60 sm:pb-16">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -285,7 +285,7 @@ export default function LoginPage() {
               className="zarya-card-aura pointer-events-none absolute -inset-2 rounded-[2.25rem]"
             />
             <div
-              className="zarya-lux-card relative z-10 zarya-hover-lift w-full rounded-[28px] p-8 pt-11 sm:p-10 sm:pt-12 shadow-2xl shadow-black/60 backdrop-blur-xl"
+              className="zarya-lux-card relative z-10 zarya-hover-lift w-full rounded-[28px] px-8 pb-8 pt-24 sm:px-10 sm:pb-10 sm:pt-24 shadow-2xl shadow-black/60 backdrop-blur-xl"
               style={{ background: "rgba(23, 27, 34, 0.9)" }}
             >
               <div className="lg:hidden mb-8 text-center">

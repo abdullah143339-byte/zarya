@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { EyeOff, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { EyeOff, Frown, Lock, Smile, Sparkles } from "lucide-react";
 
 export type PandaStatus = "idle" | "checking" | "wrong" | "success";
 
@@ -21,17 +21,17 @@ const PandaScene = dynamic(() => import("./PandaScene"), {
     <img
       src="/images/panda-watch.jpg"
       alt=""
-      className="h-full w-full object-cover"
-      style={{ objectPosition: "50% 34%", filter: "brightness(0.88) contrast(1.08)" }}
+      className="mx-auto h-[165px] w-[165px] rounded-full object-cover"
+      style={{ objectPosition: "50% 34%", filter: "brightness(0.9) contrast(1.06)" }}
       draggable={false}
     />
   ),
 });
 
 /**
- * A fully animated, real-time 3D panda perched above the sign-in card.
- * Head + pupils track the cursor while signing in; the moment the eye toggle
- * is pressed, the panda turns its head and gaze to the side.
+ * Larger 3D panda perched on the top edge of the sign-in card, paws draped
+ * over it and eyes looking down at the form. Angry + sad on failure,
+ * delighted on success, looks away when the password is revealed.
  */
 export default function PandaGuardian({ showPassword, status }: PandaGuardianProps) {
   const reduced = useReducedMotion();
@@ -64,99 +64,85 @@ export default function PandaGuardian({ showPassword, status }: PandaGuardianPro
   const success = status === "success";
 
   const tone = away
-    ? { ring: "rgba(232, 201, 155, 0.6)", glow: "rgba(212, 175, 122, 0.3)" }
+    ? { ring: "rgba(232, 201, 155, 0.55)", glow: "rgba(212, 175, 122, 0.3)" }
     : wrong
-    ? { ring: "rgba(248, 113, 113, 0.48)", glow: "rgba(239, 68, 68, 0.2)" }
+    ? { ring: "rgba(248, 113, 113, 0.5)", glow: "rgba(239, 68, 68, 0.24)" }
     : success
-    ? { ring: "rgba(110, 231, 183, 0.58)", glow: "rgba(52, 211, 153, 0.25)" }
-    : { ring: "rgba(212, 175, 122, 0.44)", glow: "rgba(167, 139, 250, 0.22)" };
+    ? { ring: "rgba(110, 231, 183, 0.62)", glow: "rgba(52, 211, 153, 0.3)" }
+    : { ring: "rgba(212, 175, 122, 0.42)", glow: "rgba(167, 139, 250, 0.2)" };
 
   const caption = away
     ? { icon: EyeOff, text: "Looking away · privacy on" }
     : wrong
-    ? { icon: Lock, text: "Hmm… let's try again" }
+    ? { icon: Frown, text: "Hmm… not happy with that" }
     : success
-    ? { icon: ShieldCheck, text: "Access granted" }
+    ? { icon: Smile, text: "Access granted · so happy!" }
     : checking
     ? { icon: Sparkles, text: "Checking your credentials" }
     : { icon: Lock, text: "Watching over your sign-in" };
 
   return (
     <div
-      className="pointer-events-none relative z-30 -mb-4 flex flex-col items-center"
+      className="pointer-events-none absolute left-1/2 z-30 flex -translate-x-1/2 flex-col items-center"
+      style={{ top: "-186px", width: "248px" }}
       aria-hidden
     >
-      <div className="relative h-[164px] w-[164px]">
-        {/* Ambient luxury aura */}
-        <motion.div
-          className="absolute -inset-6 rounded-full blur-2xl"
-          animate={{ opacity: checking || success ? 0.95 : 0.65, scale: checking ? [1, 1.12, 1] : 1 }}
-          transition={{ duration: checking ? 1.8 : 0.6, repeat: checking ? Infinity : 0, ease: "easeInOut" }}
-          style={{ background: `radial-gradient(circle, ${tone.glow} 0%, transparent 68%)` }}
-        />
+      {/* Ambient aura behind the perched panda */}
+      <motion.div
+        className="absolute left-1/2 top-[18px] h-[176px] w-[176px] -translate-x-1/2 rounded-full blur-2xl"
+        animate={{ opacity: checking || success ? 0.95 : 0.62, scale: checking ? [1, 1.14, 1] : 1 }}
+        transition={{ duration: checking ? 1.8 : 0.6, repeat: checking ? Infinity : 0, ease: "easeInOut" }}
+        style={{ background: `radial-gradient(circle, ${tone.glow} 0%, transparent 70%)` }}
+      />
 
-        {/* Slow-turning champagne hairline orbit */}
-        <div
-          className="zarya-guardian-orbit absolute -inset-[7px] rounded-full"
-          style={{
-            background: `conic-gradient(from 0deg, transparent 0deg, ${tone.ring} 60deg, transparent 150deg, rgba(167,139,250,0.3) 240deg, transparent 320deg)`,
-            WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px))",
-            mask: "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px))",
-          }}
-        />
+      {/* Hairline champagne arc framing the panda (never clips it) */}
+      <div
+        className="zarya-guardian-orbit absolute left-1/2 top-[12px] h-[192px] w-[192px] -translate-x-1/2 rounded-full opacity-70"
+        style={{
+          background: `conic-gradient(from 0deg, transparent 0deg, ${tone.ring} 55deg, transparent 155deg, rgba(167,139,250,0.22) 240deg, transparent 320deg)`,
+          WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 1.4px), #000 calc(100% - 1px))",
+          mask: "radial-gradient(farthest-side, transparent calc(100% - 1.4px), #000 calc(100% - 1px))",
+        }}
+      />
 
-        {/* Ripple on every gaze turn */}
-        <AnimatePresence>
-          {turnKey > 1 && (
-            <motion.div
-              key={turnKey}
-              className="absolute inset-0 rounded-full border"
-              style={{ borderColor: tone.ring }}
-              initial={{ opacity: 0.8, scale: 0.94 }}
-              animate={{ opacity: 0, scale: 1.38 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.8, ease: ZARYA_EASE }}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* 3D panda medallion */}
-        <motion.div
-          className="relative h-full w-full overflow-hidden rounded-full border shadow-[0_24px_55px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.18)]"
-          style={{
-            borderColor: tone.ring,
-            background: "radial-gradient(circle at 50% 32%, #1e2430 0%, #0d1016 72%)",
-          }}
-          animate={away ? { x: 8, rotate: -3 } : { x: 0, rotate: 0 }}
-          transition={{ duration: 0.65, ease: ZARYA_EASE }}
-        >
-          <PandaScene
-            gaze={gaze}
-            showPassword={showPassword}
-            status={status}
-            reduced={!!reduced}
+      {/* Ripple on every gaze turn */}
+      <AnimatePresence>
+        {turnKey > 1 && (
+          <motion.div
+            key={turnKey}
+            className="absolute left-1/2 top-[12px] h-[192px] w-[192px] -translate-x-1/2 rounded-full border"
+            style={{ borderColor: tone.ring }}
+            initial={{ opacity: 0.75, scale: 0.94 }}
+            animate={{ opacity: 0, scale: 1.3 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8, ease: ZARYA_EASE }}
           />
-          {/* Cinematic vignette blending the 3D stage into the obsidian card */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at 50% 35%, transparent 48%, rgba(8, 10, 14, 0.55) 100%), linear-gradient(to top, rgba(23, 27, 34, 0.82) 0%, transparent 30%)",
-            }}
-          />
-        </motion.div>
-      </div>
+        )}
+      </AnimatePresence>
 
-      {/* Luxury status plaque resting on the card crown */}
-      <div className="relative mt-[-12px] overflow-hidden rounded-full border border-[#E8C99B]/25 bg-[#12151C]/95 px-3.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.55)] backdrop-blur-xl">
-        <div className="zarya-sheen pointer-events-none absolute inset-0" />
+      {/* 3D panda — paws extend down to the card's top edge at y = 186 */}
+      <motion.div
+        className="relative h-[218px] w-[248px]"
+        animate={away ? { x: 10, rotate: -2.5 } : wrong ? { x: -2, rotate: 1 } : { x: 0, rotate: 0 }}
+        transition={{ duration: 0.65, ease: ZARYA_EASE }}
+      >
+        <PandaScene
+          gaze={gaze}
+          showPassword={showPassword}
+          status={status}
+          reduced={!!reduced}
+        />
+      </motion.div>
+
+      {/* Luxury status plaque floating just below the paws */}
+      <div className="zarya-sheen relative -mt-2 overflow-hidden rounded-full border border-[#E8C99B]/25 bg-[#12151C]/95 px-3.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.55)] backdrop-blur-xl">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={caption.text}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.24, ease: ZARYA_EASE }}
+            transition={{ duration: 0.22, ease: ZARYA_EASE }}
             className="relative flex items-center gap-1.5 whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.14em] text-[#E8C99B]/90"
           >
             <caption.icon className="h-3 w-3 text-[#E8C99B]" />
