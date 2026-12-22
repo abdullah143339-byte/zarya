@@ -1,23 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EyeOff, Lock, ShieldCheck, Sparkles } from "lucide-react";
 
 export type PandaStatus = "idle" | "checking" | "wrong" | "success";
 
 interface PandaGuardianProps {
-  /** True the instant the user reveals the password — panda averts its gaze. */
+  /** True the instant the user reveals the password — panda turns its 3D head aside. */
   showPassword: boolean;
   status: PandaStatus;
 }
 
 const ZARYA_EASE = [0.22, 1, 0.36, 1] as const;
 
+const PandaScene = dynamic(() => import("./PandaScene"), {
+  ssr: false,
+  loading: () => (
+    <img
+      src="/images/panda-watch.jpg"
+      alt=""
+      className="h-full w-full object-cover"
+      style={{ objectPosition: "50% 34%", filter: "brightness(0.88) contrast(1.08)" }}
+      draggable={false}
+    />
+  ),
+});
+
 /**
- * A photorealistic panda perched above the sign-in card.
- * Watches the cursor while the user signs in; politely looks to the side
- * the moment the password visibility eye is pressed.
+ * A fully animated, real-time 3D panda perched above the sign-in card.
+ * Head + pupils track the cursor while signing in; the moment the eye toggle
+ * is pressed, the panda turns its head and gaze to the side.
  */
 export default function PandaGuardian({ showPassword, status }: PandaGuardianProps) {
   const reduced = useReducedMotion();
@@ -38,7 +52,7 @@ export default function PandaGuardian({ showPassword, status }: PandaGuardianPro
       const cy = window.innerHeight / 2;
       const nx = Math.max(-1, Math.min(1, (event.clientX - cx) / Math.max(cx, 1)));
       const ny = Math.max(-1, Math.min(1, (event.clientY - cy) / Math.max(cy, 1)));
-      setGaze({ x: nx * 7, y: ny * 5 });
+      setGaze({ x: nx, y: ny });
     };
     window.addEventListener("mousemove", onMove, { passive: true });
     return () => window.removeEventListener("mousemove", onMove);
@@ -50,12 +64,12 @@ export default function PandaGuardian({ showPassword, status }: PandaGuardianPro
   const success = status === "success";
 
   const tone = away
-    ? { ring: "rgba(232, 201, 155, 0.55)", glow: "rgba(212, 175, 122, 0.28)" }
+    ? { ring: "rgba(232, 201, 155, 0.6)", glow: "rgba(212, 175, 122, 0.3)" }
     : wrong
-    ? { ring: "rgba(248, 113, 113, 0.45)", glow: "rgba(239, 68, 68, 0.2)" }
+    ? { ring: "rgba(248, 113, 113, 0.48)", glow: "rgba(239, 68, 68, 0.2)" }
     : success
-    ? { ring: "rgba(110, 231, 183, 0.55)", glow: "rgba(52, 211, 153, 0.24)" }
-    : { ring: "rgba(212, 175, 122, 0.4)", glow: "rgba(167, 139, 250, 0.2)" };
+    ? { ring: "rgba(110, 231, 183, 0.58)", glow: "rgba(52, 211, 153, 0.25)" }
+    : { ring: "rgba(212, 175, 122, 0.44)", glow: "rgba(167, 139, 250, 0.22)" };
 
   const caption = away
     ? { icon: EyeOff, text: "Looking away · privacy on" }
@@ -72,11 +86,11 @@ export default function PandaGuardian({ showPassword, status }: PandaGuardianPro
       className="pointer-events-none relative z-30 -mb-4 flex flex-col items-center"
       aria-hidden
     >
-      <div className="relative h-[142px] w-[142px]">
-        {/* Ambient aura */}
+      <div className="relative h-[164px] w-[164px]">
+        {/* Ambient luxury aura */}
         <motion.div
           className="absolute -inset-6 rounded-full blur-2xl"
-          animate={{ opacity: checking || success ? 0.95 : 0.62, scale: checking ? [1, 1.12, 1] : 1 }}
+          animate={{ opacity: checking || success ? 0.95 : 0.65, scale: checking ? [1, 1.12, 1] : 1 }}
           transition={{ duration: checking ? 1.8 : 0.6, repeat: checking ? Infinity : 0, ease: "easeInOut" }}
           style={{ background: `radial-gradient(circle, ${tone.glow} 0%, transparent 68%)` }}
         />
@@ -85,7 +99,7 @@ export default function PandaGuardian({ showPassword, status }: PandaGuardianPro
         <div
           className="zarya-guardian-orbit absolute -inset-[7px] rounded-full"
           style={{
-            background: `conic-gradient(from 0deg, transparent 0deg, ${tone.ring} 60deg, transparent 150deg, rgba(167,139,250,0.28) 240deg, transparent 320deg)`,
+            background: `conic-gradient(from 0deg, transparent 0deg, ${tone.ring} 60deg, transparent 150deg, rgba(167,139,250,0.3) 240deg, transparent 320deg)`,
             WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px))",
             mask: "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px))",
           }}
@@ -98,84 +112,38 @@ export default function PandaGuardian({ showPassword, status }: PandaGuardianPro
               key={turnKey}
               className="absolute inset-0 rounded-full border"
               style={{ borderColor: tone.ring }}
-              initial={{ opacity: 0.75, scale: 0.95 }}
-              animate={{ opacity: 0, scale: 1.35 }}
+              initial={{ opacity: 0.8, scale: 0.94 }}
+              animate={{ opacity: 0, scale: 1.38 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.75, ease: ZARYA_EASE }}
+              transition={{ duration: 0.8, ease: ZARYA_EASE }}
             />
           )}
         </AnimatePresence>
 
-        {/* Medallion — the panda's head + shoulders, seated on the card's crown */}
+        {/* 3D panda medallion */}
         <motion.div
-          className="relative h-full w-full overflow-hidden rounded-full border shadow-[0_22px_50px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.18)]"
-          style={{ borderColor: tone.ring, background: "#0C0E13" }}
-          animate={
-            reduced
-              ? undefined
-              : away
-              ? { x: 13, y: -2, rotate: -6, scale: 1.03 }
-              : wrong
-              ? { x: -4, rotate: 3, scale: 1.01 }
-              : checking
-              ? { x: gaze.x * 0.35, y: [0, -3, 0], rotate: 0, scale: 1 }
-              : success
-              ? { x: 0, y: [0, -4, 0], rotate: 0, scale: 1.03 }
-              : { x: gaze.x, y: gaze.y, rotate: 0, scale: 1 }
-          }
-          transition={
-            away
-              ? { duration: 0.65, ease: ZARYA_EASE }
-              : wrong
-              ? { duration: 0.45, ease: ZARYA_EASE }
-              : { type: "spring", stiffness: 140, damping: 20, mass: 0.7 }
-          }
+          className="relative h-full w-full overflow-hidden rounded-full border shadow-[0_24px_55px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.18)]"
+          style={{
+            borderColor: tone.ring,
+            background: "radial-gradient(circle at 50% 32%, #1e2430 0%, #0d1016 72%)",
+          }}
+          animate={away ? { x: 8, rotate: -3 } : { x: 0, rotate: 0 }}
+          transition={{ duration: 0.65, ease: ZARYA_EASE }}
         >
-          <AnimatePresence mode="sync" initial={false}>
-            {away ? (
-              <motion.img
-                key="aside"
-                src="/images/panda-aside.jpg"
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover"
-                style={{
-                  objectPosition: "36% 26%",
-                  filter: "brightness(0.88) contrast(1.08) saturate(0.78)",
-                }}
-                initial={{ opacity: 0, scale: 1.12, filter: "blur(7px) brightness(0.88) contrast(1.08) saturate(0.78)" }}
-                animate={{ opacity: 1, scale: 1.04, filter: "blur(0px) brightness(0.88) contrast(1.08) saturate(0.78)" }}
-                exit={{ opacity: 0, scale: 1.08, filter: "blur(6px) brightness(0.88) contrast(1.08) saturate(0.78)" }}
-                transition={{ duration: 0.55, ease: ZARYA_EASE }}
-                draggable={false}
-              />
-            ) : (
-              <motion.img
-                key="watch"
-                src="/images/panda-watch.jpg"
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover"
-                style={{
-                  objectPosition: "50% 34%",
-                  filter: "brightness(0.9) contrast(1.1) saturate(0.82)",
-                }}
-                initial={{ opacity: 0, scale: 1.08, filter: "blur(6px) brightness(0.9) contrast(1.1) saturate(0.82)" }}
-                animate={{ opacity: 1, scale: 1.05, filter: "blur(0px) brightness(0.9) contrast(1.1) saturate(0.82)" }}
-                exit={{ opacity: 0, scale: 1.12, filter: "blur(6px) brightness(0.9) contrast(1.1) saturate(0.82)" }}
-                transition={{ duration: 0.55, ease: ZARYA_EASE }}
-                draggable={false}
-              />
-            )}
-          </AnimatePresence>
-
-          {/* Cinematic vignette blending the portrait into the obsidian card */}
+          <PandaScene
+            gaze={gaze}
+            showPassword={showPassword}
+            status={status}
+            reduced={!!reduced}
+          />
+          {/* Cinematic vignette blending the 3D stage into the obsidian card */}
           <div
-            className="absolute inset-0"
+            className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(circle at 50% 32%, transparent 42%, rgba(8, 10, 14, 0.65) 100%), linear-gradient(to top, rgba(23, 27, 34, 0.96) 0%, rgba(23, 27, 34, 0.3) 22%, transparent 48%)",
+                "radial-gradient(circle at 50% 35%, transparent 48%, rgba(8, 10, 14, 0.55) 100%), linear-gradient(to top, rgba(23, 27, 34, 0.82) 0%, transparent 30%)",
             }}
           />
-          <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-14px_24px_rgba(0,0,0,0.35)]" />
         </motion.div>
       </div>
 
