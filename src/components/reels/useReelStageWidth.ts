@@ -7,10 +7,11 @@ export interface ReelStageSize {
   height: number;
 }
 
-export function useReelStageWidth(containerRef: RefObject<HTMLElement | null>): ReelStageSize {
+export function useReelStageWidth(containerRef: RefObject<HTMLElement | null>, enabled = true): ReelStageSize {
   const [size, setSize] = useState<ReelStageSize>({ width: 0, height: 0 });
 
   useEffect(() => {
+    if (!enabled) return;
     const el = containerRef.current;
     if (!el) return;
 
@@ -37,7 +38,7 @@ export function useReelStageWidth(containerRef: RefObject<HTMLElement | null>): 
       ro.disconnect();
       window.removeEventListener("resize", compute);
     };
-  }, [containerRef]);
+  }, [containerRef, enabled]);
 
   return size;
 }

@@ -62,10 +62,15 @@ export default function ProjectsPage() {
           try {
             const res = await api.getUserPosts(user.id);
             const items = extractPostList(res.data);
-            const postProjects = items
+            const seenIds = new Set<string>();
+            merged = items
               .filter((p) => parseTags(p.tags).includes("project"))
-              .map((p) => normalizePostToProject(p));
-            merged = postProjects;
+              .map((p) => normalizePostToProject(p))
+              .filter((p) => {
+                if (!p.id || seenIds.has(p.id)) return false;
+                seenIds.add(p.id);
+                return true;
+              });
           } catch {
             merged = [];
           }
@@ -107,25 +112,36 @@ export default function ProjectsPage() {
 
   const sorted = useMemo(() => sectionSort(filtered, sort), [filtered, sort]);
 
+  // Each project appears at most once across the whole page: shelves claim items
+  // in priority order, and the "Browse All" grid only shows whatever is left.
   const sections = useMemo<ProjectSection[]>(() => {
     if (isFiltering || projects.length === 0) return [];
-    const popular = sectionSort(projects, "popular");
-    const trending = sectionSort(projects, "trending");
-    const newest = sectionSort(projects, "newest");
-    const ai = projects.filter((p) => p.isAI);
-    const oss = projects.filter((p) => p.isOpenSource);
-    const startup = projects.filter((p) => p.isStartup);
-    const recommended = pickRecommended(projects);
+    const used = new Set<string>();
     const list: ProjectSection[] = [];
-    if (popular.length) list.push({ title: "Featured", subtitle: "Top projects the community loves", projects: popular });
-    if (trending.length) list.push({ title: "Trending", subtitle: "Highest engagement this week", projects: trending });
-    if (ai.length) list.push({ title: "AI Projects", subtitle: "Powered by machine learning", projects: ai });
-    if (oss.length) list.push({ title: "Open Source", subtitle: "Free, transparent & community driven", projects: oss });
-    if (startup.length) list.push({ title: "Startup", subtitle: "Early-stage products with big ambition", projects: startup });
-    if (newest.length) list.push({ title: "New", subtitle: "Freshly published projects", projects: newest });
-    if (recommended.length) list.push({ title: "Recommended for You", subtitle: "Picked based on your interests", projects: recommended });
+    const add = (title: string, subtitle: string, pool: ProjectRow[]) => {
+      const picked = pool.filter((p) => !used.has(p.id)).slice(0, 6);
+      if (!picked.length) return;
+      picked.forEach((p) => used.add(p.id));
+      list.push({ title, subtitle, projects: picked });
+    };
+    add("Featured", "Top projects the community loves", sectionSort(projects, "popular"));
+    add("Trending", "Highest engagement this week", sectionSort(projects, "trending"));
+    add("AI Projects", "Powered by machine learning", projects.filter((p) => p.isAI));
+    add("Open Source", "Free, transparent & community driven", projects.filter((p) => p.isOpenSource));
+    add("Startup", "Early-stage products with big ambition", projects.filter((p) => p.isStartup));
+    add("New", "Freshly published projects", sectionSort(projects, "newest"));
+    add("Recommended for You", "Picked based on your interests", pickRecommended(projects));
     return list;
   }, [projects, isFiltering]);
+
+  const shownInSections = useMemo(
+    () => new Set(sections.flatMap((s) => s.projects.map((p) => p.id))),
+    [sections]
+  );
+  const gridProjects = useMemo(
+    () => (isFiltering ? sorted : sorted.filter((p) => !shownInSections.has(p.id))),
+    [sorted, isFiltering, shownInSections]
+  );
 
   const handleOpen = useCallback((id: string) => {
     if (id) router.push(`/dashboard/projects/${id}`);
@@ -243,11 +259,12 @@ export default function ProjectsPage() {
             />
           ))}
 
+          {(isFiltering || gridProjects.length > 0) && (
           <section>
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-lg font-bold text-foreground">{isFiltering ? "Search Results" : "Browse All Projects"}</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">{sorted.length} project{sorted.length === 1 ? "" : "s"}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{gridProjects.length} project{gridProjects.length === 1 ? "" : "s"}</p>
               </div>
               {!isFiltering && (
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -255,7 +272,7 @@ export default function ProjectsPage() {
                 </span>
               )}
             </div>
-            {sorted.length === 0 ? (
+            {gridProjects.length === 0 ? (
               <GlassCard className="p-12 text-center">
                 <p className="text-sm text-muted-foreground">
                   No projects match your filters. Try a different search or <button type="button" onClick={() => { setSearch(""); setCategory("ALL"); setStatus("ALL"); }} className="text-primary hover:underline">clear filters</button>.
@@ -263,7 +280,7 @@ export default function ProjectsPage() {
               </GlassCard>
             ) : (
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {sorted.slice(0, visibleCount).map((p) => (
+                {gridProjects.slice(0, visibleCount).map((p) => (
                   <ProjectCard
                     key={p.id}
                     project={p}
@@ -277,13 +294,14 @@ export default function ProjectsPage() {
                 ))}
               </div>
             )}
-            {visibleCount < sorted.length && (
+            {visibleCount < gridProjects.length && (
               <div className="flex items-center justify-center py-8 gap-2 text-sm text-muted-foreground">
                 <Loader2 className="w-4 h-4 animate-spin" /> Loading more...
               </div>
             )}
             <div ref={sentinelRef} className="h-px" />
           </section>
+          )}
         </>
       )}
 

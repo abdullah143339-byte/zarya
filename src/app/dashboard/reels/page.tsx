@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Flame, Users, Sparkles, TrendingUp, MapPin, Upload, Clapperboard, AlertTriangle, RefreshCw, Loader2 } from "lucide-react";
 import { useAuth } from "@/providers/AuthProvider";
 import api from "@/lib/api";
@@ -85,6 +86,7 @@ function normalizeReel(raw: ReelPayload): Reel {
 
 export default function ReelsPage() {
   const { user } = useAuth();
+  const [mounted, setMounted] = useState(false);
   const [category, setCategory] = useState("For You");
   const [reels, setReels] = useState<Reel[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -100,8 +102,12 @@ export default function ReelsPage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const countedViews = useRef(new Set<string>());
-  const { width: stageW, height: stageH } = useReelStageWidth(stageRef);
+  const { width: stageW, height: stageH } = useReelStageWidth(stageRef, mounted);
   const stageHeight = stageH > 0 ? `${stageH}px` : "100%";
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const loadReels = useCallback((cat: string, p: number, replace: boolean) => {
     return api.getReelsFeed(cat, p, 8)
@@ -327,7 +333,11 @@ export default function ReelsPage() {
   const windowIndices: number[] = [];
   for (let i = startIdx; i <= endIdx; i++) windowIndices.push(i);
 
-  return (
+  if (!mounted) return null;
+
+  // Portal to <body> so the fixed full-screen stage is not trapped by the
+  // dashboard's animated wrapper (a CSS filter creates a containing block).
+  return createPortal(
     <div className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3.5rem)] bottom-[calc(env(safe-area-inset-bottom)+4rem)] md:left-16 md:bottom-0 lg:inset-y-0 lg:left-64 z-40 bg-[#0B0D12] flex flex-col overflow-hidden">
       <div className="relative z-20 shrink-0 flex items-center justify-between gap-3 px-4 pt-3 pb-2">
         <div className="flex items-center gap-2">
@@ -450,6 +460,7 @@ export default function ReelsPage() {
       </div>
 
       {uploadOpen && <UploadReel open={uploadOpen} onClose={() => setUploadOpen(false)} onUploaded={reload} />}
-    </div>
+    </div>,
+    document.body
   );
 }
