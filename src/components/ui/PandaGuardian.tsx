@@ -95,15 +95,39 @@ export default function PandaGuardian({ showPassword, status }: PandaGuardianPro
         style={{ background: `radial-gradient(circle, ${tone.glow} 0%, transparent 70%)` }}
       />
 
-      {/* Hairline champagne arc framing the panda (never clips it) */}
+      {/* Fine champagne hairline orbit — counter-rotating outer filigree */}
       <div
-        className="zarya-guardian-orbit absolute left-1/2 top-[12px] h-[192px] w-[192px] -translate-x-1/2 rounded-full opacity-70"
+        className="zarya-guardian-orbit-rev absolute left-1/2 top-[2px] h-[212px] w-[212px] -translate-x-1/2 rounded-full opacity-45"
         style={{
-          background: `conic-gradient(from 0deg, transparent 0deg, ${tone.ring} 55deg, transparent 155deg, rgba(167,139,250,0.22) 240deg, transparent 320deg)`,
+          background: `repeating-conic-gradient(from 0deg, ${tone.ring} 0deg 1.2deg, transparent 1.2deg 18deg)`,
+          WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 0.4px))",
+          mask: "radial-gradient(farthest-side, transparent calc(100% - 1px), #000 calc(100% - 0.4px))",
+        }}
+      />
+      <div
+        className="zarya-guardian-orbit absolute left-1/2 top-[12px] h-[192px] w-[192px] -translate-x-1/2 rounded-full opacity-80"
+        style={{
+          background: `conic-gradient(from 0deg, transparent 0deg, ${tone.ring} 55deg, transparent 155deg, rgba(167,139,250,0.28) 240deg, transparent 320deg)`,
           WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 1.4px), #000 calc(100% - 1px))",
           mask: "radial-gradient(farthest-side, transparent calc(100% - 1.4px), #000 calc(100% - 1px))",
         }}
       />
+
+      {/* Tiny orbiting diamond sparkles for depth */}
+      <div className="zarya-guardian-orbit-rev absolute left-1/2 top-[2px] h-[212px] w-[212px] -translate-x-1/2 rounded-full">
+        {[0, 90, 180, 270].map((deg, i) => (
+          <span
+            key={deg}
+            className="absolute left-1/2 top-0 h-0 w-0"
+            style={{ transformOrigin: "0 106px", rotate: `${deg}deg` }}
+          >
+            <span
+              className="zarya-guardian-star absolute -left-[2.5px] -top-[2.5px] block h-[5px] w-[5px] rounded-[1px] bg-[#E8C99B] shadow-[0_0_10px_2px_rgba(232,201,155,0.75)]"
+              style={{ animationDelay: `${i * 0.7}s` }}
+            />
+          </span>
+        ))}
+      </div>
 
       {/* Ripple on every gaze turn */}
       <AnimatePresence>
@@ -120,22 +144,30 @@ export default function PandaGuardian({ showPassword, status }: PandaGuardianPro
         )}
       </AnimatePresence>
 
-      {/* 3D panda — paws extend down to the card's top edge at y = 186 */}
-      <motion.div
-        className="relative h-[218px] w-[248px]"
-        animate={away ? { x: 10, rotate: -2.5 } : wrong ? { x: -2, rotate: 1 } : { x: 0, rotate: 0 }}
-        transition={{ duration: 0.65, ease: ZARYA_EASE }}
-      >
-        <PandaScene
-          gaze={gaze}
-          showPassword={showPassword}
-          status={status}
-          reduced={!!reduced}
-        />
-      </motion.div>
+      {/* 4D depth stage: pointer-responsive perspective tilt + 3D panda */}
+      <div style={{ perspective: 900 }}>
+        <motion.div
+          className="relative h-[218px] w-[248px]"
+          animate={{
+            x: away ? 10 : wrong ? -2 : 0,
+            rotate: away ? -2.5 : wrong ? 1 : 0,
+            rotateX: reduced ? 0 : -gaze.y * 4,
+            rotateY: reduced ? 0 : gaze.x * 5,
+          }}
+          transition={{ duration: 0.65, ease: ZARYA_EASE }}
+          style={{ transformStyle: "preserve-3d" }}
+        >
+          <PandaScene
+            gaze={gaze}
+            showPassword={showPassword}
+            status={status}
+            reduced={!!reduced}
+          />
+        </motion.div>
+      </div>
 
       {/* Luxury status plaque floating just below the paws */}
-      <div className="zarya-sheen relative -mt-2 overflow-hidden rounded-full border border-[#E8C99B]/25 bg-[#12151C]/95 px-3.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+      <div className="zarya-sheen relative -mt-2 overflow-hidden rounded-full border border-[#E8C99B]/30 bg-[#12151C]/95 px-3.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(232,201,155,0.18)] backdrop-blur-xl">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={caption.text}
